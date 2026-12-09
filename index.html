@@ -334,9 +334,9 @@ const close=()=>{back.classList.remove('on');sheet.innerHTML='';last&&last.focus
 function openSheet(html){last=document.activeElement;sheet.innerHTML='<div class="grab"></div>'+html;back.classList.add('on');const x=document.getElementById('x');if(x)x.onclick=close}
 const head=(i,star)=>`<div class="head"><div class="hav" style="background:${COLORS[i%8]}">${esc(DATA[i].n[0])}</div><div><div class="nm" id="sname">${esc(DATA[i].n)}${star?'<span class="star">★ نجمة الأسبوع</span>':''}</div><div class="sub">${esc([CLS.week,CLS.subject].filter(Boolean).join(' · '))}</div></div><button class="x" id="x" aria-label="إغلاق">✕</button></div>`;
 function openStudent(i){
-  openSheet(head(i,false)+`<form class="lock" id="f"><p>اكتبي رمز ${esc(DATA[i].n)} السري</p><input class="pin" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="الرمز السري"><div class="err" id="err" aria-live="polite"></div><button class="go">عرض البطاقة</button></form>`);
+  openSheet(head(i,false)+`<form class="lock" id="f"><p>اكتبي رمز ${esc(DATA[i].n)} السري</p><input class="pin" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="30" aria-label="الرمز السري"><div class="err" id="err" aria-live="polite"></div><button class="go">عرض البطاقة</button></form>`);
   const pin=document.getElementById('pin');setTimeout(()=>pin.focus(),60);
-  document.getElementById('f').onsubmit=async e=>{e.preventDefault();const val=pin.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(),err=document.getElementById('err');
+  document.getElementById('f').onsubmit=async e=>{e.preventDefault();const val=String(pin.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,''),err=document.getElementById('err');
     if(val.length!==6){err.textContent='الرمز ٦ أرقام';return}err.textContent='جاري الفتح…';
     let j;try{j=await fetch(API,{method:'POST',body:JSON.stringify({a:'card',id:DATA[i].id,code:val})}).then(r=>r.json())}catch(_){err.textContent='تعذّر الاتصال، تأكدي من الإنترنت';return}
     if(j.ok){show(i,j.card);return}
