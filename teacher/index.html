@@ -74,6 +74,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 <nav class="tabs" role="tablist">
   <button class="tab" role="tab" data-t="st" aria-selected="true">👧 الطالبات</button>
   <button class="tab" role="tab" data-t="qk" aria-selected="false">⚡ إدخال سريع</button>
+  <button class="tab" role="tab" data-t="sk" aria-selected="false">📚 المواد والمهارات</button>
   <button class="tab" role="tab" data-t="bd" aria-selected="false">📋 السبورة والثيم</button>
   <button class="tab" role="tab" data-t="cd" aria-selected="false">🔑 الأسماء والرموز</button>
 </nav>
@@ -207,6 +208,48 @@ textarea.fld,input.fld{width:100%;padding:10px 14px;border-radius:16px;border:2p
   <form class="addf" id="addf"><input class="fld" id="addn" maxlength="40" placeholder="اسم الطالبة الجديدة" aria-label="اسم الطالبة الجديدة" autocomplete="off"><button class="btn">＋ إضافة طالبة</button></form>
   <div class="cgrid" id="cg"></div>
 </section>
+<style>
+.skbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.sbtn{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 14px Tajawal;cursor:pointer}
+.sbtn[aria-pressed=true]{background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff;border-color:transparent}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin:6px 0 10px}
+.mk{display:inline-grid;place-items:center;width:44px;height:40px;border-radius:12px;border:2px solid var(--line);background:transparent;font:800 18px Tajawal;cursor:pointer;color:var(--soft)}
+.mk[data-s="1"]{background:#e3f6ee;border-color:#2fa58a;color:#1d8a52}
+.mk[data-s="0"]{background:#fde8e8;border-color:#e2725b;color:#c2453a}
+.mk[data-s="2"]{background:#fff4dc;border-color:#e0a32e;color:#a8740a}
+.skt{border-collapse:separate;border-spacing:0 6px;min-width:100%}
+.skt th{font-size:12.5px;color:var(--soft);font-weight:700;padding:4px 6px;text-align:center;vertical-align:bottom;max-width:110px}
+.skt th button{display:block;margin:4px auto 0;font:700 11px Tajawal;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--soft);padding:2px 6px;cursor:pointer}
+.skt td{background:var(--card);padding:5px;text-align:center;border-block:1px solid var(--line)}
+.skt td:first-child{text-align:start;font-weight:800;white-space:nowrap;border-inline-start:1px solid var(--line);border-radius:0 14px 14px 0;position:sticky;right:0;z-index:1}
+.skt td:last-child{border-inline-end:1px solid var(--line);border-radius:14px 0 0 14px}
+.skt input.gr{width:62px;height:38px;border:2px solid var(--line);border-radius:10px;text-align:center;font:800 15px Tajawal;background:transparent;color:var(--ink)}
+.skwrap{overflow-x:auto}
+.empty{padding:22px;text-align:center;color:var(--soft)}
+details.mgr{margin-top:16px}details.mgr>summary{cursor:pointer;font-weight:800;font-size:16px;padding:10px 0}
+.sj{border:2px solid var(--line);border-radius:18px;padding:10px;margin:10px 0;background:var(--card)}
+.sjh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sjh input,.skl input{height:40px;border:2px solid var(--line);border-radius:12px;padding:0 10px;font:700 15px Tajawal;background:transparent;color:var(--ink)}
+.sjh input.nm{flex:1;min-width:140px}.sjh input.mx{width:110px}
+.skl{display:flex;gap:6px;align-items:center;margin-top:6px}.skl input{flex:1;min-width:0}
+.ib{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:transparent;cursor:pointer;font-size:15px;flex:none}
+.ib.sure{width:auto;padding:0 8px;border-color:#e2725b;color:#c2453a;font:800 12px Tajawal}
+.addsk{margin-top:8px;font:800 13px Tajawal;border:2px dashed var(--line);border-radius:12px;background:transparent;color:var(--soft);padding:8px 12px;cursor:pointer}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700;margin:10px 0}
+</style>
+<section class="panel" id="p-sk">
+  <div class="skbar" id="sjChips"></div>
+  <div class="gf" id="gf4"></div>
+  <div class="legend"><span>اضغطي على الخانة لتغييرها:</span><span>✓ أتقنت</span><span>✗ لم تتقن</span><span>! تحتاج دعم</span><span>— ما رُصدت</span></div>
+  <div class="skwrap" id="skGrid"></div>
+  <details class="mgr" id="mgr"><summary>⚙️ إدارة المواد والمهارات</summary>
+    <p class="qnote" style="margin:0 0 6px">أضيفي موادك ومهارات كل مادة على كيفك. الدرجة اختيارية: اكتبي الدرجة العظمى لو تبين ترصدين درجة للمادة.</p>
+    <div id="sjList"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn ghost" id="sjAdd" type="button">＋ مادة جديدة</button><button class="btn ghost" id="sjPreset" type="button">إضافة المواد الأساسية</button></div>
+    <label class="chk"><input type="checkbox" id="hideBars"> إخفاء خانات الواجبات والاختبار والمشاركة والقراءة من بطاقة الأم</label>
+    <button class="btn" id="sjSave" type="button">حفظ المواد والمهارات</button>
+  </details>
+</section>
 <div class="toast" id="toast" role="status"></div>
 </main>
 
@@ -219,7 +262,7 @@ const WEEKS=['الأسبوع الأول','الأسبوع الثاني','الأس
 const DAYS=['أحد','اثنين','ثلاثاء','أربعاء','خميس'];
 const QUICK=['مبدعة هذا الأسبوع 🌟','قراءتها تحسنت كثير 📖','نحتاج متابعة الواجبات بالبيت','مشاركتها رائعة في الحصة 👏','فخورة فيها ما شاء الله 💜','تحتاج تدريب ١٠ دقائق يوميًا على القراءة'];
 const BQ=['أحسنتنّ يا بنات 🌸','لا تنسين واجب الأربعاء','بكرة اختبار قصير، راجعن الدرس','نجمة الأسبوع تستاهل التصفيق 👏'];
-const PER=8;let NG=0;const API=window.FASLI_API;let TKEY='',CLS={};
+const PER=8;let NG=0;let SUBJ=[],MAST={},HIDE=false;const API=window.FASLI_API;let TKEY='',CLS={};
 const post=o=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign({key:TKEY},o))}).then(r=>r.json());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -245,6 +288,7 @@ async function login(key,silent){TKEY=key;const b=$('gf').querySelector('button'
   try{localStorage.setItem('tkey',key)}catch(_){}
   CLS=j.pub;setRoster({names:CLS.names,ids:j.ids||CLS.ids,codes:j.codes});
   const wks=j.weeks||{};Object.keys(wks).forEach(k=>{const w=wks[k],o={};Object.keys(w).forEach(x=>{const r=/^\d+$/.test(x)&&ROSTER[+x];o[r?r.id:x]=w[x]});wks[k]=o});
+  SUBJ=j.subjects||[];MAST=j.mastery||{};HIDE=!!j.hideBars;
   st={week:j.weekIdx,weeks:wks,board:CLS.board||{t:'',m:''},theme:CLS.theme||'pink',pub:CLS.pub||null};
   $('aLogo').textContent=CLS.cls||'';$('aT').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');$('aS').textContent=(CLS.teacher||'')+' · '+ar(ROSTER.length)+' طالبة';
   $('gate').remove();$('app').classList.add('on');renderAll()}
@@ -258,11 +302,11 @@ function renderTop(){$('wLbl').textContent=WEEKS[st.week];const w=W();const vals
   $('pubst').textContent=st.pub?('آخر نشر: '+st.pub):'لم يُنشر بعد'}
 $('wPrev').onclick=()=>{if(st.week>0){st.week--;W();save();renderAll()}};$('wNext').onclick=()=>{if(st.week<WEEKS.length-1){st.week++;W();save();renderAll()}};
 $('publish').onclick=async()=>{const w=W(),b=$('publish');b.disabled=true;toast('جاري النشر…');
-  const cards={};ROSTER.forEach((s,i)=>{const d=w[i];cards[s.id]={star:!!d.star,avg:avgOf(d),att:attOf(d),hw:d.hw,bars:[d.hw,d.q,d.p,d.r],msg:d.msg||'شكرًا لمتابعتك 💜'}});
+  const cards={};ROSTER.forEach((s,i)=>{const d=w[i];cards[s.id]={star:!!d.star,avg:avgOf(d),att:attOf(d),hw:d.hw,bars:[d.hw,d.q,d.p,d.r],msg:d.msg||'شكرًا لمتابعتك 💜',hide:HIDE,subj:subjCard(s.id)}});
   try{const j=await post({a:'tpublish',week:st.week,weekIdx:st.week,weekName:WEEKS[st.week],data:st.weeks[st.week],cards,theme:st.theme||'pink',board:st.board});
     if(!j.ok)throw 0;st.pub=j.at;renderTop();toast('تم النشر ✨ البطاقات وصلت للأمهات')}catch(_){toast('ما تم النشر، جربي مرة ثانية')}b.disabled=false};
 // ===== التبويبات =====
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.t));if(t.dataset.t==='qk')renderQuick();if(t.dataset.t==='cd')renderCodes();if(t.dataset.t==='bd')renderBoard();scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.t));if(t.dataset.t==='qk')renderQuick();if(t.dataset.t==='cd')renderCodes();if(t.dataset.t==='bd')renderBoard();if(t.dataset.t==='sk')renderSkills();scrollTo({top:0,behavior:'smooth'})});
 // ===== الطالبات =====
 let cur=0,gsel=-1,qv='';
 const norm=t=>String(t).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
@@ -339,6 +383,41 @@ $('cg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.d
     clearTimeout(newCode.t);sure=-1;renderCodes();post({a:'tcode',id:s.id}).then(j=>{if(!j.ok)throw 0;s.code=j.code;fresh=i;renderCodes();toast('رمز جديد لـ'+s.n.split(' ')[0]+': '+s.code+' — الرمز القديم ما عاد يفتح')}).catch(()=>toast('ما تغيّر الرمز، جربي مرة ثانية'));return}
   sure=-1;sureDel=-1;copy(`رمز بطاقة ${s.n} في فصل ${CLS.cls}: ${s.code}`,'نُسخ رمز '+s.n.split(' ')[0])};
 $('copyAll').onclick=()=>copy('رموز بطاقات فصل '+CLS.cls+' (كل أم تاخذ رمز بنتها فقط):\n'+ROSTER.map(s=>s.n+': '+s.code).join('\n'),'نُسخت كل الرموز 📋');
+// ===== المواد والمهارات =====
+const rid=()=>Math.random().toString(36).slice(2,8);
+function subjCard(id){const m=MAST[id]||{};return SUBJ.map(sj=>({n:sj.n,max:sj.max||0,g:m['g:'+sj.id]??'',k:sj.sk.map(k=>[k.n,m[k.id]??''])}))}
+let sjSel=0,sg=-1;
+function renderSkills(){
+  $('sjChips').innerHTML=SUBJ.map((s,k)=>`<button class="sbtn" data-k="${k}" aria-pressed="${k===sjSel}">${esc(s.n)}</button>`).join('')||'';
+  groupChips('gf4',g=>{sg=g;renderSkills()},sg);
+  $('hideBars').checked=HIDE;
+  const sj=SUBJ[sjSel];
+  if(!sj){$('skGrid').innerHTML='<div class="empty box">ما فيه مواد للحين. افتحي «⚙️ إدارة المواد والمهارات» تحت وأضيفي موادك ومهاراتها.</div>';$('mgr').open=true;renderMgr();return}
+  const ids=ROSTER.map((s,i)=>i).filter(i=>sg<0||Math.floor(i/PER)===sg);
+  if(!sj.sk.length&&!sj.max){$('skGrid').innerHTML=`<div class="empty box">مادة «${esc(sj.n)}» ما فيها مهارات. أضيفيها من «⚙️ إدارة المواد والمهارات».</div>`;renderMgr();return}
+  $('skGrid').innerHTML=`<table class="skt"><thead><tr><th>الطالبة</th>${sj.sk.map(k=>`<th>${esc(k.n)}<button data-all="${k.id}" type="button">✓ للكل</button></th>`).join('')}${sj.max?`<th>الدرجة /${ar(sj.max)}</th>`:''}</tr></thead><tbody>${ids.map(i=>{const s=ROSTER[i],m=MAST[s.id]||{};return `<tr><td>${esc(s.n)}</td>${sj.sk.map(k=>{const v=m[k.id]??'';return `<td><button class="mk" data-id="${s.id}" data-k="${k.id}" data-s="${v}" aria-label="${esc(s.n)} — ${esc(k.n)}">${v===1?'✓':v===0?'✗':v===2?'!':'—'}</button></td>`}).join('')}${sj.max?`<td><input class="gr" data-id="${s.id}" inputmode="decimal" value="${m['g:'+sj.id]??''}" aria-label="درجة ${esc(s.n)}"></td>`:''}</tr>`}).join('')}</tbody></table>`;
+  renderMgr()}
+const dirty=new Set();let mT=null;
+function saveMast(){clearTimeout(mT);mT=setTimeout(()=>{const data={};dirty.forEach(id=>data[id]=MAST[id]||{});dirty.clear();post({a:'tmastery',data}).then(j=>{if(!j.ok)throw 0}).catch(()=>toast('ما انحفظ الرصد، تأكدي من الإنترنت'))},900)}
+const NEXT={'':1,1:0,0:2,2:''};
+$('sjChips').onclick=e=>{const b=e.target.closest('.sbtn');if(b){sjSel=+b.dataset.k;renderSkills()}};
+$('skGrid').onclick=e=>{const b=e.target.closest('.mk');if(b){const id=b.dataset.id,k=b.dataset.k,m=MAST[id]||(MAST[id]={});const cur=m[k]??'';const nx=NEXT[cur];if(nx==='')delete m[k];else m[k]=nx;b.dataset.s=nx;b.textContent=nx===1?'✓':nx===0?'✗':nx===2?'!':'—';dirty.add(id);saveMast();return}
+  const a=e.target.closest('[data-all]');if(a){const k=a.dataset.all;$('skGrid').querySelectorAll(`.mk[data-k="${k}"]`).forEach(x=>{const m=MAST[x.dataset.id]||(MAST[x.dataset.id]={});m[k]=1;x.dataset.s=1;x.textContent='✓';dirty.add(x.dataset.id)});saveMast();toast('تم: كل البنات أتقنّ هالمهارة ✓')}};
+$('skGrid').oninput=e=>{const g=e.target.closest('.gr');if(!g)return;const sj=SUBJ[sjSel],m=MAST[g.dataset.id]||(MAST[g.dataset.id]={});let v=String(g.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();if(v==='')delete m['g:'+sj.id];else{v=Math.max(0,Math.min(sj.max,Number(v)||0));m['g:'+sj.id]=v}dirty.add(g.dataset.id);saveMast()};
+// ---- إدارة المواد
+let DR=null,sureSj=-1;
+function renderMgr(){if(!DR)DR=JSON.parse(JSON.stringify(SUBJ));
+  $('sjList').innerHTML=DR.map((s,k)=>`<div class="sj" data-k="${k}"><div class="sjh"><input class="nm" data-f="n" value="${esc(s.n)}" placeholder="اسم المادة" maxlength="30"><input class="mx" data-f="max" inputmode="numeric" value="${s.max||''}" placeholder="الدرجة العظمى"><button class="ib${sureSj===k?' sure':''}" data-a="delsj" type="button" aria-label="حذف المادة">${sureSj===k?'احذفها؟':'🗑️'}</button></div>${s.sk.map((x,j)=>`<div class="skl"><input data-j="${j}" value="${esc(x.n)}" placeholder="اسم المهارة" maxlength="60"><button class="ib" data-a="delsk" data-j="${j}" type="button" aria-label="حذف المهارة">✕</button></div>`).join('')}<button class="addsk" data-a="addsk" type="button">＋ مهارة</button></div>`).join('')}
+$('sjList').oninput=e=>{const c=e.target.closest('.sj');if(!c)return;const s=DR[+c.dataset.k];if(e.target.dataset.f==='n')s.n=e.target.value;else if(e.target.dataset.f==='max')s.max=Math.max(0,Number(String(e.target.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))||0);else if(e.target.dataset.j!==undefined)s.sk[+e.target.dataset.j].n=e.target.value};
+$('sjList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.sj'),k=+c.dataset.k,s=DR[k];
+  if(b.dataset.a==='addsk'){s.sk.push({id:rid(),n:''});renderMgr();const ins=$('sjList').querySelectorAll(`.sj[data-k="${k}"] .skl input`);ins[ins.length-1].focus()}
+  if(b.dataset.a==='delsk'){s.sk.splice(+b.dataset.j,1);renderMgr()}
+  if(b.dataset.a==='delsj'){if(sureSj!==k){sureSj=k;renderMgr();setTimeout(()=>{sureSj=-1;renderMgr()},4000);return}sureSj=-1;DR.splice(k,1);renderMgr()}};
+$('sjAdd').onclick=()=>{DR.push({id:rid(),n:'',max:0,sk:[{id:rid(),n:''}]});renderMgr();const ins=$('sjList').querySelectorAll('.sj .nm');ins[ins.length-1].focus()};
+$('sjPreset').onclick=()=>{const have=new Set(DR.map(s=>s.n.trim()));['لغتي','الرياضيات','العلوم','الدراسات الإسلامية','اللغة الإنجليزية'].forEach(n=>{if(!have.has(n))DR.push({id:rid(),n,max:0,sk:[]})});renderMgr();toast('انضافت المواد، أضيفي مهارات كل مادة')};
+$('sjSave').onclick=async()=>{const clean=DR.map(s=>({id:s.id,n:s.n.trim(),max:s.max||0,sk:s.sk.map(x=>({id:x.id,n:x.n.trim()})).filter(x=>x.n)})).filter(s=>s.n);
+  const hb=$('hideBars').checked,b=$('sjSave');b.disabled=true;
+  try{const j=await post({a:'tsubjects',subjects:clean,hideBars:hb});if(!j.ok)throw 0;SUBJ=clean;HIDE=hb;DR=null;if(sjSel>=SUBJ.length)sjSel=0;renderSkills();toast('انحفظت المواد ✓ تظهر للأمهات بعد النشر')}catch(_){toast('ما انحفظت، جربي مرة ثانية')}b.disabled=false};
 function renderAll(){renderTop();renderList();renderEd()}
 }
 </script>
