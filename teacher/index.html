@@ -75,7 +75,7 @@ button,input,textarea,select{font:inherit;color:inherit}
   <button class="tab" role="tab" data-t="st" aria-selected="true">👧 الطالبات</button>
   <button class="tab" role="tab" data-t="qk" aria-selected="false">⚡ إدخال سريع</button>
   <button class="tab" role="tab" data-t="bd" aria-selected="false">📋 السبورة والثيم</button>
-  <button class="tab" role="tab" data-t="cd" aria-selected="false">🔑 رموز الأمهات</button>
+  <button class="tab" role="tab" data-t="cd" aria-selected="false">🔑 الأسماء والرموز</button>
 </nav>
 
 <style>
@@ -170,6 +170,12 @@ textarea.fld,input.fld{width:100%;padding:10px 14px;border-radius:16px;border:2p
 .wb[data-th=ramadan]{border-color:#b893e6}.wb[data-th=ramadan] h3{color:#6b3fb5}
 .cc .nw{font-size:15px}.cc .nw.sure{width:auto;padding:0 8px;border-color:#e2725b;color:#c2453a;font:800 12px Tajawal}
 .cc .code{border-radius:8px;padding:0 4px}
+.addf{display:flex;gap:8px;margin:4px 0 12px}.addf .fld{flex:1;margin:0}
+.cc{flex-wrap:wrap}.cc .acts{display:flex;gap:6px;width:100%;justify-content:flex-end}
+.cc .acts button.del.sure{width:auto;padding:0 8px;border-color:#e2725b;color:#c2453a;font:800 12px Tajawal}
+.cc .ren{flex:1;min-width:0;display:flex;gap:6px}.cc .ren input{flex:1;min-width:0;height:36px;border:2px solid var(--violet);border-radius:10px;padding:0 8px;font:700 15px Tajawal}
+.cc.busy{opacity:.5;pointer-events:none}
+
 .cc .code.fresh{animation:fresh 1.2s}
 @keyframes fresh{0%{background:#ffe48a}100%{background:transparent}}
 
@@ -194,6 +200,7 @@ textarea.fld,input.fld{width:100%;padding:10px 14px;border-radius:16px;border:2p
 </style>
 <section class="panel" id="p-cd">
   <div class="ctop"><p class="qnote" style="margin:0">كل أم تاخذ رمز بنتها فقط. انسخي القائمة وأرسليها، أو انسخي رمز وحدة. 🔄 يعطي البنت رمز جديد ويوقف القديم.</p><button class="btn ghost" id="copyAll">📋 نسخ كل الرموز</button></div>
+  <form class="addf" id="addf"><input class="fld" id="addn" maxlength="40" placeholder="اسم الطالبة الجديدة" aria-label="اسم الطالبة الجديدة" autocomplete="off"><button class="btn">＋ إضافة طالبة</button></form>
   <div class="cgrid" id="cg"></div>
 </section>
 <div class="toast" id="toast" role="status"></div>
@@ -221,17 +228,20 @@ function seed(){let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;const wk=
 try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
 st=null;
 let svT=null;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>{post({a:'tsave',week:st.week,weekIdx:st.week,data:st.weeks[st.week]}).then(j=>{if(!j.ok)toast('ما انحفظ، تأكدي من الإنترنت')}).catch(()=>toast('ما انحفظ، تأكدي من الإنترنت'))},900)};
-const W=()=>{if(!st.weeks[st.week]){st.weeks[st.week]={};ROSTER.forEach((s,i)=>st.weeks[st.week][i]={att:[true,true,true,true,true],hw:0,q:0,p:0,r:0,msg:'',star:false,done:false})}return st.weeks[st.week]};
+const blank=()=>({att:[true,true,true,true,true],hw:0,q:0,p:0,r:0,msg:'',star:false,done:false});
+const W=()=>{const wk=st.weeks[st.week]||(st.weeks[st.week]={});const o={};ROSTER.forEach((s,i)=>{if(!wk[s.id])wk[s.id]=blank();o[i]=wk[s.id]});return o};
 const avgOf=d=>Math.round((d.hw/5+d.q/10+d.p/10+d.r/10)/4*100);
 const attOf=d=>d.att.filter(Boolean).length;
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
 // ===== الدخول =====
+function setRoster(j){ROSTER=j.names.map((n,i)=>({n,code:j.codes[i],id:j.ids[i]}));NG=Math.ceil(ROSTER.length/PER)}
 async function login(key,silent){TKEY=key;const b=$('gf').querySelector('button');b.disabled=true;$('gerr').textContent=silent?'':'جاري الدخول…';let j;
   try{j=await post({a:'tget'})}catch(_){$('gerr').textContent='تعذّر الاتصال';b.disabled=false;return}
   b.disabled=false;if(!j.ok){$('gerr').textContent=j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':(silent?'':'الرمز غير صحيح');try{localStorage.removeItem('tkey')}catch(_){}return}
   try{localStorage.setItem('tkey',key)}catch(_){}
-  CLS=j.pub;ROSTER=CLS.names.map((n,i)=>({n,code:j.codes[i]}));NG=Math.ceil(ROSTER.length/PER);
-  st={week:j.weekIdx,weeks:j.weeks||{},board:CLS.board||{t:'',m:''},theme:CLS.theme||'pink',pub:CLS.pub||null};
+  CLS=j.pub;setRoster({names:CLS.names,ids:j.ids||CLS.ids,codes:j.codes});
+  const wks=j.weeks||{};Object.keys(wks).forEach(k=>{const w=wks[k],o={};Object.keys(w).forEach(x=>{const r=/^\d+$/.test(x)&&ROSTER[+x];o[r?r.id:x]=w[x]});wks[k]=o});
+  st={week:j.weekIdx,weeks:wks,board:CLS.board||{t:'',m:''},theme:CLS.theme||'pink',pub:CLS.pub||null};
   $('aLogo').textContent=CLS.cls||'';$('aT').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');$('aS').textContent=(CLS.teacher||'')+' · '+ar(ROSTER.length)+' طالبة';
   $('gate').remove();$('app').classList.add('on');renderAll()}
 $('gf').onsubmit=e=>{e.preventDefault();login($('tpin').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim())};
@@ -244,8 +254,8 @@ function renderTop(){$('wLbl').textContent=WEEKS[st.week];const w=W();const vals
   $('pubst').textContent=st.pub?('آخر نشر: '+st.pub):'لم يُنشر بعد'}
 $('wPrev').onclick=()=>{if(st.week>0){st.week--;W();save();renderAll()}};$('wNext').onclick=()=>{if(st.week<WEEKS.length-1){st.week++;W();save();renderAll()}};
 $('publish').onclick=async()=>{const w=W(),b=$('publish');b.disabled=true;toast('جاري النشر…');
-  const cards=ROSTER.map((s,i)=>{const d=w[i];return{star:!!d.star,avg:avgOf(d),att:attOf(d),hw:d.hw,bars:[d.hw,d.q,d.p,d.r],msg:d.msg||'شكرًا لمتابعتك 💜'}});
-  try{const j=await post({a:'tpublish',week:st.week,weekIdx:st.week,weekName:WEEKS[st.week],data:w,cards,theme:st.theme||'pink',board:st.board});
+  const cards={};ROSTER.forEach((s,i)=>{const d=w[i];cards[s.id]={star:!!d.star,avg:avgOf(d),att:attOf(d),hw:d.hw,bars:[d.hw,d.q,d.p,d.r],msg:d.msg||'شكرًا لمتابعتك 💜'}});
+  try{const j=await post({a:'tpublish',week:st.week,weekIdx:st.week,weekName:WEEKS[st.week],data:st.weeks[st.week],cards,theme:st.theme||'pink',board:st.board});
     if(!j.ok)throw 0;st.pub=j.at;renderTop();toast('تم النشر ✨ البطاقات وصلت للأمهات')}catch(_){toast('ما تم النشر، جربي مرة ثانية')}b.disabled=false};
 // ===== التبويبات =====
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.t));if(t.dataset.t==='qk')renderQuick();if(t.dataset.t==='cd')renderCodes();if(t.dataset.t==='bd')renderBoard();scrollTo({top:0,behavior:'smooth'})});
@@ -300,12 +310,23 @@ $('thg').onclick=e=>{const b=e.target.closest('.thc');if(!b)return;st.theme=b.da
 // ===== الرموز =====
 let sure=-1,fresh=-1;
 function newCode(){const used=new Set(ROSTER.map(s=>s.code));let c;do{const a=new Uint32Array(1);crypto.getRandomValues(a);c=String(100000+a[0]%900000)}while(used.has(c));return c}
-function renderCodes(){$('cg').innerHTML=ROSTER.map((s,i)=>`<div class="cc"><span class="hrt" style="--c:${PAL[i%PAL.length]};width:30px;height:28px;font-size:12px">${esc(s.n[0])}</span><b>${esc(s.n)}</b><span class="code">${esc(s.code)}</span><button data-i="${i}" data-a="cp" aria-label="نسخ رمز ${esc(s.n)}" title="نسخ">📋</button><button class="nw${sure===i?' sure':''}" data-i="${i}" data-a="nw" aria-label="رمز جديد لـ ${esc(s.n)}" title="رمز جديد">${sure===i?'متأكدة؟':'🔄'}</button></div>`).join('');if(fresh>-1){const el=$('cg').children[fresh];el&&el.querySelector('.code').classList.add('fresh');fresh=-1}}
+let edi=-1,sureDel=-1;
+function renderCodes(){$('cg').innerHTML=ROSTER.map((s,i)=>`<div class="cc"><span class="hrt" style="--c:${PAL[i%PAL.length]};width:30px;height:28px;font-size:12px">${esc(s.n[0])}</span>${edi===i?`<span class="ren"><input id="rin" value="${esc(s.n)}" maxlength="40" aria-label="الاسم الجديد"><button data-i="${i}" data-a="ok" aria-label="حفظ الاسم">✓</button><button data-i="${i}" data-a="no" aria-label="إلغاء">✕</button></span>`:`<b>${esc(s.n)}</b><span class="code">${esc(s.code)}</span>`}<div class="acts"><button data-i="${i}" data-a="cp" aria-label="نسخ رمز ${esc(s.n)}" title="نسخ الرمز">📋</button><button class="nw${sure===i?' sure':''}" data-i="${i}" data-a="nw" aria-label="رمز جديد لـ ${esc(s.n)}" title="رمز جديد">${sure===i?'متأكدة؟':'🔄'}</button><button data-i="${i}" data-a="ed" aria-label="تعديل اسم ${esc(s.n)}" title="تعديل الاسم">✏️</button><button class="del${sureDel===i?' sure':''}" data-i="${i}" data-a="dl" aria-label="حذف ${esc(s.n)}" title="حذف">${sureDel===i?'احذفها؟':'🗑️'}</button></div></div>`).join('');if(fresh>-1){const el=$('cg').children[fresh];el&&el.querySelector('.code')&&el.querySelector('.code').classList.add('fresh');fresh=-1}const ri=$('rin');if(ri){ri.focus();ri.select();ri.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doRename(edi)}if(e.key==='Escape'){edi=-1;renderCodes()}}}}
+async function stuOp(o,msg,i){if(i>-1){const el=$('cg').children[i];el&&el.classList.add('busy')}
+  try{const j=await post(Object.assign({a:'tstudent'},o));if(!j.ok)throw j.err;setRoster(j);if(cur>=ROSTER.length)cur=Math.max(0,ROSTER.length-1);edi=-1;sureDel=-1;renderCodes();renderAll();toast(msg)}
+  catch(e){toast(e==='name'?'اكتبي الاسم أول':'ما تم الحفظ، جربي مرة ثانية');renderCodes()}}
+function doRename(i){const v=($('rin').value||'').trim();if(!v){toast('اكتبي الاسم أول');return}if(v===ROSTER[i].n){edi=-1;renderCodes();return}stuOp({op:'rename',id:ROSTER[i].id,name:v},'تعدّل الاسم ✏️',i)}
+$('addf').onsubmit=e=>{e.preventDefault();const v=$('addn').value.trim();if(!v){toast('اكتبي اسم الطالبة');return}$('addn').value='';stuOp({op:'add',name:v},'انضافت '+v.split(' ')[0]+' ✨ ورمزها جاهز',-1).then(()=>{fresh=ROSTER.length-1;renderCodes();const el=$('cg').lastElementChild;el&&el.scrollIntoView({behavior:'smooth',block:'center'})})};
 const copy=async(t,msg)=>{try{await navigator.clipboard.writeText(t);toast(msg)}catch(_){toast('ما قدرت أنسخ، انسخيها يدويًا')}};
-$('cg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,s=ROSTER[i];
+$('cg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,s=ROSTER[i],a=b.dataset.a;
+  if(a==='ed'){edi=i;sure=-1;sureDel=-1;renderCodes();return}
+  if(a==='no'){edi=-1;renderCodes();return}
+  if(a==='ok'){doRename(i);return}
+  if(a==='dl'){if(sureDel!==i){sureDel=i;sure=-1;renderCodes();clearTimeout(stuOp.t);stuOp.t=setTimeout(()=>{sureDel=-1;renderCodes()},4000);return}
+    clearTimeout(stuOp.t);stuOp({op:'delete',id:s.id},'انحذفت '+s.n.split(' ')[0],i);return}
   if(b.dataset.a==='nw'){if(sure!==i){sure=i;renderCodes();clearTimeout(newCode.t);newCode.t=setTimeout(()=>{sure=-1;renderCodes()},4000);return}
-    clearTimeout(newCode.t);sure=-1;renderCodes();post({a:'tcode',i}).then(j=>{if(!j.ok)throw 0;s.code=j.code;fresh=i;renderCodes();toast('رمز جديد لـ'+s.n.split(' ')[0]+': '+s.code+' — الرمز القديم ما عاد يفتح')}).catch(()=>toast('ما تغيّر الرمز، جربي مرة ثانية'));return}
-  sure=-1;copy(`رمز بطاقة ${s.n} في فصل ${CLS.cls}: ${s.code}`,'نُسخ رمز '+s.n.split(' ')[0])};
+    clearTimeout(newCode.t);sure=-1;renderCodes();post({a:'tcode',id:s.id}).then(j=>{if(!j.ok)throw 0;s.code=j.code;fresh=i;renderCodes();toast('رمز جديد لـ'+s.n.split(' ')[0]+': '+s.code+' — الرمز القديم ما عاد يفتح')}).catch(()=>toast('ما تغيّر الرمز، جربي مرة ثانية'));return}
+  sure=-1;sureDel=-1;copy(`رمز بطاقة ${s.n} في فصل ${CLS.cls}: ${s.code}`,'نُسخ رمز '+s.n.split(' ')[0])};
 $('copyAll').onclick=()=>copy('رموز بطاقات فصل '+CLS.cls+' (كل أم تاخذ رمز بنتها فقط):\n'+ROSTER.map(s=>s.n+': '+s.code).join('\n'),'نُسخت كل الرموز 📋');
 function renderAll(){renderTop();renderList();renderEd()}
 }
