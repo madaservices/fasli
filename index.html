@@ -201,6 +201,15 @@ body.full::before{content:'';position:fixed;inset:0;background:#2b1238;z-index:7
 .lbody iframe{width:100%;height:100%;max-height:calc((100vw - 16px)*.62 + 40px);border:0;border-radius:14px;background:#000}
 @media (orientation:landscape){.lbody iframe{max-height:none}}
 .lload{position:absolute;color:#fff;opacity:.7;pointer-events:none}
+.subj{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}.subj h3{margin:0 0 8px;font-size:17px}
+.sjc{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.sjb{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:transparent;font:800 14px Tajawal,sans-serif;color:inherit;cursor:pointer}
+.sjb[aria-pressed=true]{background:linear-gradient(135deg,#e8678f,#a46ad6);color:#fff;border-color:transparent}
+.sjs{display:flex;gap:8px;margin:10px 0}.sjs .stat{flex:1}
+.skl2{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.skl2 li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(160,100,200,.07);font-size:15px}
+.skl2 em{font-style:normal;font-weight:800;font-size:13px;white-space:nowrap}
+.skl2 .st1{color:#1d8a52}.skl2 .st0{color:#c2453a}.skl2 .st2{color:#a8740a}.skl2 .st{color:#999}
 .bd{background:linear-gradient(180deg,#fff,#f6f1fb);color:#3d1a5c;border:6px solid #c9a7e8;border-radius:18px;padding:18px;margin-top:14px;text-align:center}
 .bd h3{font:800 26px Tajawal;margin:0 0 8px;color:#a0408a}.bd p{margin:0;font-size:18px}
 .fld{width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:transparent;font-size:16px;margin-top:6px}
@@ -363,13 +372,20 @@ function openStudent(i){
     err.textContent=j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':j.err==='empty'?'ما نُشرت بطاقة هالأسبوع بعد 🌷':'الرمز غير صحيح'+(j.left>0?'، باقي '+ar(j.left)+' محاولات':'');
     if(j.err==='wrong'){pin.classList.remove('shake');void pin.offsetWidth;pin.classList.add('shake');pin.select()}};
 }
+function subjUI(r){if(!r.subj||!r.subj.length)return '';
+  return `<div class="subj"><h3>📚 المواد والمهارات</h3><div class="sjc">${r.subj.map((s,k)=>`<button class="sjb" data-k="${k}" aria-pressed="${k===0}">${esc(s.n)}</button>`).join('')}</div><div id="sjv"></div></div>`}
+function subjView(r,k){const s=r.subj[k];if(!s)return '';const rated=s.k.filter(x=>x[1]!=='');const ok=rated.filter(x=>x[1]===1).length;const pc=rated.length?Math.round(ok/rated.length*100):null;
+  return `<div class="sjs">${pc!==null?`<div class="stat"><b>${ar(pc)}%</b><span>نسبة الإتقان</span></div>`:''}${s.max&&s.g!==''?`<div class="stat"><b>${ar(s.g)}/${ar(s.max)}</b><span>الدرجة</span></div>`:''}</div><ul class="skl2">${s.k.map(x=>`<li><span>${esc(x[0])}</span><em class="st${x[1]}">${x[1]===1?'✓ أتقنت':x[1]===0?'✗ لم تتقن':x[1]===2?'! تحتاج دعم':'— ما رُصدت'}</em></li>`).join('')||'<li><span>ما فيه مهارات مرصودة للحين</span></li>'}</ul>`}
+function overall(r){let a=0,b=0;(r.subj||[]).forEach(s=>s.k.forEach(x=>{if(x[1]!==''){b++;if(x[1]===1)a++}}));return b?Math.round(a/b*100):null}
 function show(i,r){
+  if(r.hide){const ov=overall(r);openSheet(head(i,r.star)+`<div class="stats">${ov!==null?`<div class="stat"><b>${ar(ov)}%</b><span>الإتقان</span></div>`:''}<div class="stat"><b>${ar(r.att)}/${ar(5)}</b><span>الحضور</span></div></div>`+subjUI(r)+`<div class="msg"><h3>💌 رسالة المعلمة</h3><p>${esc(r.msg)}</p></div>`+custUI(i));bindSubj(r);bindCust(i);return}
   openSheet(head(i,r.star)+`<div class="stats"><div class="stat"><b>${ar(r.avg)}%</b><span>المعدل</span></div><div class="stat"><b>${ar(r.att)}/${ar(5)}</b><span>الحضور</span></div><div class="stat"><b>${ar(r.hw)}/${ar(5)}</b><span>الواجبات</span></div></div>`+
   BARS.map((b,k)=>`<div class="bar"><div class="t">${b[0]}<span>${ar(r.bars[k])} من ${ar(b[1])}</span></div><div class="track"><div class="fill" data-w="${r.bars[k]/b[1]*100}" style="background:${b[2]}"></div></div></div>`).join('')+
-  `<div class="msg"><h3>💌 رسالة المعلمة</h3><p>${esc(r.msg)}</p></div>`+custUI(i));
+  subjUI(r)+`<div class="msg"><h3>💌 رسالة المعلمة</h3><p>${esc(r.msg)}</p></div>`+custUI(i));bindSubj(r);
   requestAnimationFrame(()=>requestAnimationFrame(()=>sheet.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%')));
   bindCust(i);
 }
+function bindSubj(r){const v=document.getElementById('sjv');if(!v)return;v.innerHTML=subjView(r,0);sheet.querySelector('.sjc').onclick=e=>{const b=e.target.closest('.sjb');if(!b)return;sheet.querySelectorAll('.sjb').forEach(x=>x.setAttribute('aria-pressed',x===b));v.innerHTML=subjView(r,+b.dataset.k)}}
 const HEARTS=['#e8678f','#ff8fb3','#9b6ee0','#c49bff','#5b8def','#3fae9d','#7cc47a','#e0a32e','#f0954a','#e2725b'];
 const ACCS=['','👑','🎀','⭐','🌸','🦋','🌈'];
 function custUI(i){const L=look(i);
