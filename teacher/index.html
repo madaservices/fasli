@@ -245,7 +245,7 @@ async function login(key,silent){TKEY=key;const b=$('gf').querySelector('button'
   $('aLogo').textContent=CLS.cls||'';$('aT').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');$('aS').textContent=(CLS.teacher||'')+' · '+ar(ROSTER.length)+' طالبة';
   $('gate').remove();$('app').classList.add('on');renderAll()}
 $('gf').onsubmit=e=>{e.preventDefault();login(String($('tpin').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,''))};
-try{const k=localStorage.getItem('tkey');if(k)login(k,true)}catch(_){}
+try{const k=localStorage.getItem('tkey');login(k||'0',true)}catch(_){login('0',true)}
 // ===== أعلى الصفحة =====
 function renderTop(){$('wLbl').textContent=WEEKS[st.week];const w=W();const vals=Object.values(w);
   const avg=Math.round(vals.reduce((a,d)=>a+avgOf(d),0)/vals.length);const att=Math.round(vals.reduce((a,d)=>a+attOf(d),0)/(vals.length*5)*100);
