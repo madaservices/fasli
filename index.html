@@ -109,7 +109,7 @@ button,input,textarea{font:inherit;color:inherit}
 </style>
 <section class="room" id="room" aria-label="الفصل، اسحبي للتحرك داخله">
   <div class="world" id="world">
-    <div class="layer" id="lbg"><img class="bgimg" id="bgimg" src="classroom_hi.jpg" alt="فصل دراسي ملوّن"><div class="tsign" id="tsign"><small>معلمة الفصل</small><b id="tName"></b><i>✦</i></div><div class="boardtx" id="board" role="button" tabindex="0" aria-label="السبورة"><h3 id="bt"></h3><hr><p id="bm"></p></div></div>
+    <div class="layer" id="lbg"><img class="bgimg" id="bgimg" src="classroom_hi.jpg" alt="فصل دراسي ملوّن"><div class="tsign" id="tsign"><small>معلمة الفصل</small><b id="tName"></b><i>✦</i></div><div class="boardtx" id="board" role="button" tabindex="0" aria-label="السبورة"><h3 id="bt"></h3><hr><p id="bm"></p><span class="lbadge" id="lbadge" hidden>📖 اضغطي لعرض الدرس</span></div></div>
     <div class="layer rowb" id="lback"></div>
     <div class="layer" id="lfront"></div>
   </div>
@@ -189,6 +189,18 @@ body.full::before{content:'';position:fixed;inset:0;background:#2b1238;z-index:7
 .fill{height:100%;border-radius:6px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .msg{margin-top:16px;background:light-dark(#f7efff,#33243f);border-radius:18px;padding:14px}
 .msg h3{margin:0 0 4px;font-size:15px;color:var(--soft)}.msg p{margin:0;font-size:17px}
+.lbadge{margin-top:auto;margin-bottom:2%;background:#b23a8a;color:#fff;border-radius:999px;padding:.25em .8em;font:800 calc(var(--u)*1.9) Tajawal,sans-serif;animation:lb 1.6s ease-in-out infinite;white-space:nowrap}
+.lbadge[hidden]{display:none}
+@keyframes lb{50%{transform:scale(1.07)}}
+[data-th=national] .lbadge{background:#0f7a43}[data-th=ramadan] .lbadge{background:#6b3fb5}
+.lesson{position:fixed;inset:0;z-index:30;background:#1e0d2b;display:flex;flex-direction:column}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));color:#fff}
+.lhead b{display:block;font:800 17px Tajawal,sans-serif}.lhead small{display:block;opacity:.75;font-size:13px}
+.lhead .x{flex:none}
+.lbody{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:0 8px 12px}
+.lbody iframe{width:100%;height:100%;max-height:calc((100vw - 16px)*.62 + 40px);border:0;border-radius:14px;background:#000}
+@media (orientation:landscape){.lbody iframe{max-height:none}}
+.lload{position:absolute;color:#fff;opacity:.7;pointer-events:none}
 .bd{background:linear-gradient(180deg,#fff,#f6f1fb);color:#3d1a5c;border:6px solid #c9a7e8;border-radius:18px;padding:18px;margin-top:14px;text-align:center}
 .bd h3{font:800 26px Tajawal;margin:0 0 8px;color:#a0408a}.bd p{margin:0;font-size:18px}
 .fld{width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:transparent;font-size:16px;margin-top:6px}
@@ -224,7 +236,15 @@ const COLORS=['#e8678f','#a46ad6','#f29e4c','#4fb3a5','#5b8def','#d65db1','#7c6c
 const BARS=[['الواجبات',5,'#e8678f'],['الاختبار القصير',10,'#6fa8f2'],['المشاركة',10,'#5cc4a4'],['القراءة',10,'#b38be6']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-let boardTxt={t:(CLS.board&&CLS.board.t)||'',m:(CLS.board&&CLS.board.m)||''};
+let boardTxt={t:(CLS.board&&CLS.board.t)||'',m:(CLS.board&&CLS.board.m)||'',l:(CLS.board&&CLS.board.l)||''};
+const lessonEmbed=u=>{u=String(u||'').trim();let m;
+  if(m=u.match(/docs\.google\.com\/presentation\/d\/e\/([\w-]+)/))return 'https://docs.google.com/presentation/d/e/'+m[1]+'/embed?start=false&loop=false';
+  if(m=u.match(/docs\.google\.com\/presentation\/d\/([\w-]+)/))return 'https://docs.google.com/presentation/d/'+m[1]+'/embed?start=false&loop=false';
+  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{6,})/))return 'https://www.youtube.com/embed/'+m[1]+'?rel=0';
+  if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))return 'https://drive.google.com/file/d/'+m[1]+'/preview';
+  if(m=u.match(/(https:\/\/www\.canva\.com\/design\/[\w-]+\/[\w-]+)\/view/))return m[1]+'/view?embed';
+  return null};
+
 document.getElementById('hLogo').textContent=CLS.cls||'';document.getElementById('hT').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');
 document.getElementById('hS').textContent=[CLS.week,CLS.teacher].filter(Boolean).join(' · ');document.getElementById('tName').textContent=CLS.teacher||'';document.title='فصل '+(CLS.cls||'');
 const room=document.getElementById('room'),world=document.getElementById('world'),back=document.getElementById('back'),sheet=document.getElementById('sheet'),hint=document.getElementById('hint');
@@ -279,7 +299,7 @@ const gEl=i=>document.querySelector(`.girl[data-i="${i}"]`);
 const BOARD=THEMES[THEME].board||{x0:.384,x1:.613,y0:.145,y1:.322};
 const board=document.getElementById('board');
 Object.assign(board.style,{left:BOARD.x0*100+'%',top:BOARD.y0*100+'%',width:(BOARD.x1-BOARD.x0)*100+'%',height:(BOARD.y1-BOARD.y0)*100+'%'});
-function paintBoard(){document.getElementById('bt').textContent=boardTxt.t;document.getElementById('bm').textContent=boardTxt.m}
+function paintBoard(){document.getElementById('bt').textContent=boardTxt.t;document.getElementById('bm').textContent=boardTxt.m;document.getElementById('lbadge').hidden=!lessonEmbed(boardTxt.l)}
 paintBoard();
 // ===== الحركة والعمق =====
 let W=1,H=1,SW=1,pan=0,vel=0,maxPan=0,auto=true,t0=performance.now(),target=null;
@@ -370,7 +390,11 @@ function bindCust(i){const box=sheet.querySelector('.cust');if(!box)return;const
   box.querySelector('#csave').onclick=()=>{CUST[DATA[i].id]={img:draft.img,flip:draft.flip,hue:draft.hue,heart:draft.heart,acc:draft.acc};try{localStorage.setItem('girlLook2',JSON.stringify(CUST))}catch(_){}
     close();render(grp);setTimeout(()=>pick2(i),150)}}
 function pick2(i){const el=gEl(i);if(!el)return;el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump','sel');setTimeout(()=>el.classList.remove('sel'),1400)}
-function openBoard(){openSheet(`<div class="head"><div class="nm" id="sname">📋 سبورة الفصل</div><button class="x" id="x" aria-label="إغلاق">✕</button></div><div class="bd"><h3>${esc(boardTxt.t)}</h3><p>${esc(boardTxt.m)}</p></div>`)}
+function openLesson(src){const d=document.createElement('div');d.className='lesson';d.setAttribute('role','dialog');d.setAttribute('aria-label','عرض الدرس');
+  d.innerHTML=`<div class="lhead"><div><b>📖 ${esc(boardTxt.t||'درس اليوم')}</b>${boardTxt.m?`<small>${esc(boardTxt.m)}</small>`:''}</div><button class="x" aria-label="إغلاق">✕</button></div><div class="lbody"><iframe src="${src}" allowfullscreen allow="autoplay; fullscreen" title="الدرس"></iframe><p class="lload">جاري تحميل الدرس…</p></div>`;
+  document.body.appendChild(d);document.body.style.overflow='hidden';const cl=()=>{d.remove();document.body.style.overflow='';document.removeEventListener('keydown',kd)};const kd=e=>{if(e.key==='Escape')cl()};
+  d.querySelector('.x').onclick=cl;document.addEventListener('keydown',kd);d.querySelector('iframe').onload=()=>{const l=d.querySelector('.lload');l&&l.remove()}}
+function openBoard(){const src=lessonEmbed(boardTxt.l);if(src){openLesson(src);return}openSheet(`<div class="head"><div class="nm" id="sname">📋 سبورة الفصل</div><button class="x" id="x" aria-label="إغلاق">✕</button></div><div class="bd"><h3>${esc(boardTxt.t)}</h3><p>${esc(boardTxt.m)}</p></div>`)}
 function openEdit(){
   openSheet(`<div class="head"><div class="nm" id="sname">✏️ سبورة المعلمة</div><button class="x" id="x" aria-label="إغلاق">✕</button></div><form id="ef"><label class="l" for="et">عنوان الدرس</label><input class="fld" id="et" maxlength="40"><label class="l" for="em">رسالة عامة للبنات</label><textarea class="fld" id="em" rows="3" maxlength="120"></textarea><button class="go">اكتبي على السبورة</button><p class="sub" style="text-align:center;margin-top:10px">في النسخة الفعلية تتعدل من جدول المعلمة وتوصل لكل الأمهات</p></form>`);
   const et=document.getElementById('et'),em=document.getElementById('em');et.value=boardTxt.t;em.value=boardTxt.m;
