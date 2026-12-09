@@ -115,6 +115,7 @@ button,input,textarea{font:inherit;color:inherit}
   </div>
   <div class="vign"></div>
   <div class="load" id="load">جاري تجهيز الفصل…</div>
+  <button class="fsb" id="fsb" type="button" aria-pressed="false">⛶ تكبير</button>
   <div class="hint" id="hint">المسي بنتك أو اسمها، أو اختاري المجموعة 👇</div>
 </section>
 <div class="groups" id="groups" role="tablist" aria-label="مجموعات الفصل"></div>
@@ -156,6 +157,14 @@ button,input,textarea{font:inherit;color:inherit}
 <p class="priv">🔒 كل بطاقة مقفلة برمز خاص بالطالبة، فكل أم تشوف بطاقة بنتها فقط.</p>
 
 <style>
+.fsb{position:absolute;top:10px;left:10px;z-index:4;height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(61,26,92,.78);color:#fff;font:800 14px Tajawal,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+body.full{overflow:hidden}
+body.full .room{position:fixed;inset:0;height:100vh;height:100dvh;border-radius:0;z-index:8;box-shadow:none}
+body.full .groups{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;z-index:8;margin:0;padding:0 10px}
+body.full .hint{bottom:78px}
+body.full::before{content:'';position:fixed;inset:0;background:#2b1238;z-index:7}
+@media (orientation:portrait){body.full .room{inset:auto 0;top:50%;height:min(100dvh,128vw);transform:translateY(-50%)}
+ body.full .room::after{content:'📱↻ لفّي الجوال بالعرض لصورة أكبر';position:absolute;top:12px;right:12px;background:rgba(61,26,92,.78);color:#fff;font:700 12px Tajawal,sans-serif;padding:6px 10px;border-radius:999px;z-index:4;pointer-events:none}}
 .back{position:fixed;inset:0;background:rgba(40,10,50,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .back.on{display:flex}
 .sheet{width:100%;max-width:680px;max-height:92vh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px 26px;animation:up .35s ease-out}
@@ -210,7 +219,7 @@ const API=window.FASLI_API;
 </script>
 <script type="text/x-main" id="main">
 {
-const DATA=CLS.names.map(n=>({n}));
+const DATA=CLS.names.map((n,k)=>({n,id:(CLS.ids||[])[k]||String(k)}));
 const COLORS=['#e8678f','#a46ad6','#f29e4c','#4fb3a5','#5b8def','#d65db1','#7c6cf0','#e2725b'];
 const BARS=[['الواجبات',5,'#e8678f'],['الاختبار القصير',10,'#6fa8f2'],['المشاركة',10,'#5cc4a4'],['القراءة',10,'#b38be6']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -231,9 +240,9 @@ let THEME=THEMES[CLS.theme]?CLS.theme:'pink';
 const PLQ=new Proxy([],{get:(a,k)=>k==='length'?THEMES[THEME].hearts.length:THEMES[THEME].hearts[k]});
 const DUP=(()=>{const c={};DATA.forEach(d=>{const f=d.n.split(' ')[0];c[f]=(c[f]||0)+1});return new Set(Object.keys(c).filter(k=>c[k]>1))})();
 const PER=8,NG=Math.ceil(DATA.length/PER);
-let CUST={};try{CUST=JSON.parse(localStorage.getItem('girlLook')||'{}')||{}}catch(_){}
+let CUST={};try{CUST=JSON.parse(localStorage.getItem('girlLook2')||'{}')||{}}catch(_){}
 const baseLook=i=>({img:(i*5+3)%12,flip:Math.floor(i/12)%2===1,hue:((i*37)%20)-10,heart:null,acc:''});
-const look=i=>Object.assign(baseLook(i),CUST[i]||{});
+const look=i=>Object.assign(baseLook(i),CUST[DATA[i].id]||{});
 const heartC=i=>look(i).heart||PLQ[i%PLQ.length];
 const seatOf=i=>{const g=Math.floor(i/PER),k=i%PER,n=Math.min(PER,DATA.length-g*PER);
   if(n===PER)return [g,k];const order=[5,6,4,7,1,2,0,3];return [g,order[k]]};
@@ -305,6 +314,16 @@ function select(i,msg){const el=gEl(i);if(!el)return;deselect();selI=i;el.classL
 function deselect(){room.classList.remove('dimmed');document.querySelectorAll('.girl.sel').forEach(g=>{g.classList.remove('sel');g.querySelectorAll('.bub').forEach(x=>x.remove())});selI=null}
 function pick(i){const el=gEl(i);if(!el)return;el.classList.add('sel');const pq=el.querySelector('.plq');if(pq){for(let k=0;k<5;k++){const m=document.createElement('span');m.className='mini';m.textContent=['💗','💜','💖','🩷','✨'][k];m.style.setProperty('--x',((k-2)*1.1)+'em');m.style.animationDelay=(k*70)+'ms';pq.appendChild(m);setTimeout(()=>m.remove(),1400)}}setTimeout(()=>el.classList.remove('sel'),1400);el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump');setTimeout(()=>openStudent(i),620)}
 room.addEventListener('keydown',e=>{const g=e.target.closest('.girl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.i)}if(e.target===board&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openBoard()}});
+// ===== تكبير الفصل =====
+const fsb=document.getElementById('fsb');
+function setFull(on){document.body.classList.toggle('full',on);fsb.textContent=on?'✕ تصغير':'⛶ تكبير';fsb.setAttribute('aria-pressed',on);
+  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+      if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}
+  setTimeout(size,60);if(!on)room.scrollIntoView({block:'center'})}
+fsb.addEventListener('pointerdown',e=>e.stopPropagation());
+fsb.onclick=e=>{e.stopPropagation();setFull(!document.body.classList.contains('full'))};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('full'))setFull(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full')&&!back.classList.contains('on'))setFull(false)});
 // ===== البطاقات =====
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unlock(rec,code){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
@@ -319,7 +338,7 @@ function openStudent(i){
   const pin=document.getElementById('pin');setTimeout(()=>pin.focus(),60);
   document.getElementById('f').onsubmit=async e=>{e.preventDefault();const val=pin.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(),err=document.getElementById('err');
     if(val.length!==6){err.textContent='الرمز ٦ أرقام';return}err.textContent='جاري الفتح…';
-    let j;try{j=await fetch(API,{method:'POST',body:JSON.stringify({a:'card',i,code:val})}).then(r=>r.json())}catch(_){err.textContent='تعذّر الاتصال، تأكدي من الإنترنت';return}
+    let j;try{j=await fetch(API,{method:'POST',body:JSON.stringify({a:'card',id:DATA[i].id,code:val})}).then(r=>r.json())}catch(_){err.textContent='تعذّر الاتصال، تأكدي من الإنترنت';return}
     if(j.ok){show(i,j.card);return}
     err.textContent=j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':j.err==='empty'?'ما نُشرت بطاقة هالأسبوع بعد 🌷':'الرمز غير صحيح'+(j.left>0?'، باقي '+ar(j.left)+' محاولات':'');
     if(j.err==='wrong'){pin.classList.remove('shake');void pin.offsetWidth;pin.classList.add('shake');pin.select()}};
@@ -348,7 +367,7 @@ function bindCust(i){const box=sheet.querySelector('.cust');if(!box)return;const
   box.querySelector('#cflip').onclick=()=>{draft.flip=!draft.flip;upd()};
   box.querySelector('.sws').onclick=e=>{const b=e.target.closest('.sw2');if(b){draft.heart=b.dataset.c;upd()}};
   box.querySelector('.accs').onclick=e=>{const b=e.target.closest('.ac');if(b){draft.acc=b.dataset.a;upd()}};
-  box.querySelector('#csave').onclick=()=>{CUST[i]={img:draft.img,flip:draft.flip,hue:draft.hue,heart:draft.heart,acc:draft.acc};try{localStorage.setItem('girlLook',JSON.stringify(CUST))}catch(_){}
+  box.querySelector('#csave').onclick=()=>{CUST[DATA[i].id]={img:draft.img,flip:draft.flip,hue:draft.hue,heart:draft.heart,acc:draft.acc};try{localStorage.setItem('girlLook2',JSON.stringify(CUST))}catch(_){}
     close();render(grp);setTimeout(()=>pick2(i),150)}}
 function pick2(i){const el=gEl(i);if(!el)return;el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump','sel');setTimeout(()=>el.classList.remove('sel'),1400)}
 function openBoard(){openSheet(`<div class="head"><div class="nm" id="sname">📋 سبورة الفصل</div><button class="x" id="x" aria-label="إغلاق">✕</button></div><div class="bd"><h3>${esc(boardTxt.t)}</h3><p>${esc(boardTxt.m)}</p></div>`)}
