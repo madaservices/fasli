@@ -159,6 +159,9 @@ textarea.fld,input.fld{width:100%;padding:10px 14px;border-radius:16px;border:2p
 .wb hr{width:50%;border:0;border-top:3px solid rgba(178,58,138,.3);margin:10px 0}
 .wb p{margin:0;font-weight:700;color:#4a2a6e;font-size:clamp(15px,2.6vw,19px)}
 .cnt{font-size:12px;color:var(--soft);text-align:end}
+.lnote{font-size:12.5px;color:var(--soft);margin-top:4px;line-height:1.6}.lnote.bad{color:#c2453a}.lnote.good{color:#1d8a52}
+.lb2{margin-top:10px;background:#b23a8a;color:#fff;border-radius:999px;padding:4px 12px;font:800 13px Tajawal}.lb2[hidden]{display:none}
+
 .thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:10px}
 .thc{border:3px solid transparent;border-radius:18px;background:var(--card);padding:0;overflow:hidden;cursor:pointer;text-align:start;font:inherit;color:inherit;box-shadow:0 6px 18px rgba(120,60,160,.12);transition:transform .2s,border-color .2s}
 .thc:hover{transform:translateY(-2px)}
@@ -184,9 +187,10 @@ textarea.fld,input.fld{width:100%;padding:10px 14px;border-radius:16px;border:2p
   <div class="box"><h3 style="margin:0 0 10px">اكتبي على السبورة</h3>
     <label class="sec" style="display:block;font-weight:700" for="bt">عنوان الدرس</label><input class="fld" id="bt" maxlength="40"><div class="cnt" id="btc"></div>
     <label style="display:block;font-weight:700;margin-top:10px" for="bm">رسالة عامة للبنات</label><textarea class="fld" id="bm" rows="3" maxlength="110"></textarea><div class="cnt" id="bmc"></div>
+    <label style="display:block;font-weight:700;margin-top:10px" for="bl">رابط الدرس (اختياري)</label><input class="fld" id="bl" dir="ltr" inputmode="url" placeholder="https://docs.google.com/presentation/..." autocomplete="off"><div class="lnote" id="bln">الصقي رابط عرض من Google Slides بعد «نشر على الويب»، أو رابط يوتيوب، أو ملف من Drive. الأمهات يضغطن على السبورة ويشوفن الدرس.</div>
     <div class="msgs" style="margin-top:8px" id="bq"></div>
     <button class="btn" id="bsave" style="margin-top:6px">حفظ السبورة</button></div>
-  <div><div class="wb" id="wbp"><h3 id="pbt"></h3><hr><p id="pbm"></p></div><p class="qnote" style="margin-top:10px">هكذا تظهر السبورة للأمهات داخل الفصل.</p></div>
+  <div><div class="wb" id="wbp"><h3 id="pbt"></h3><hr><p id="pbm"></p><span class="lb2" id="plb" hidden>📖 فيه درس مرفق</span></div><p class="qnote" style="margin-top:10px">هكذا تظهر السبورة للأمهات داخل الفصل.</p></div>
 </div>
 <div class="box" style="margin-top:16px"><h3 style="margin:0">ثيم الفصل</h3><p class="qnote" style="margin:4px 0 0">اختاري شكل الفصل اللي تشوفه الأمهات. يتغير مع النشر.</p><div class="thg" id="thg"></div></div>
 </section>
@@ -298,11 +302,18 @@ $('qb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.d
   if(k==='att'){const n=Math.max(0,Math.min(5,attOf(d)+dd));d.att=[0,1,2,3,4].map(x=>x<n)}else{const mx=k==='hw'?5:10;d[k]=Math.max(0,Math.min(mx,d[k]+dd))}
   d.done=true;save();$('q'+i+k).textContent=ar(k==='att'?attOf(d):d[k]);$('qa'+i).textContent=ar(avgOf(d))+'%';renderTop()};
 // ===== السبورة =====
-function renderBoard(){renderThemes();$('bt').value=st.board.t;$('bm').value=st.board.m;prevB();$('bq').innerHTML=BQ.map(m=>`<button class="mc" data-m="${esc(m)}">${esc(m)}</button>`).join('')}
-function prevB(){$('pbt').textContent=$('bt').value||'عنوان الدرس';$('pbm').textContent=$('bm').value;$('btc').textContent=ar($('bt').value.length)+'/'+ar(40);$('bmc').textContent=ar($('bm').value.length)+'/'+ar(110)}
-$('bt').oninput=prevB;$('bm').oninput=prevB;
+const lessonEmbed=u=>{u=String(u||'').trim();let m;
+  if(m=u.match(/docs\.google\.com\/presentation\/d\/e\/([\w-]+)/))return 'https://docs.google.com/presentation/d/e/'+m[1]+'/embed?start=false&loop=false';
+  if(m=u.match(/docs\.google\.com\/presentation\/d\/([\w-]+)/))return 'https://docs.google.com/presentation/d/'+m[1]+'/embed?start=false&loop=false';
+  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{6,})/))return 'https://www.youtube.com/embed/'+m[1]+'?rel=0';
+  if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))return 'https://drive.google.com/file/d/'+m[1]+'/preview';
+  if(m=u.match(/(https:\/\/www\.canva\.com\/design\/[\w-]+\/[\w-]+)\/view/))return m[1]+'/view?embed';
+  return null};
+function renderBoard(){renderThemes();$('bt').value=st.board.t;$('bm').value=st.board.m;$('bl').value=st.board.l||'';prevB();$('bq').innerHTML=BQ.map(m=>`<button class="mc" data-m="${esc(m)}">${esc(m)}</button>`).join('')}
+function prevB(){$('pbt').textContent=$('bt').value||'عنوان الدرس';$('pbm').textContent=$('bm').value;$('btc').textContent=ar($('bt').value.length)+'/'+ar(40);$('bmc').textContent=ar($('bm').value.length)+'/'+ar(110);const lv=$('bl').value.trim(),le=lessonEmbed(lv);$('plb').hidden=!le;$('bln').className='lnote'+(lv&&!le?' bad':le?' good':'');if(lv&&!le)$('bln').textContent='الرابط ما ينفع، لازم يكون من Google Slides أو يوتيوب أو Drive';else if(le)$('bln').textContent='✓ الرابط تمام، الدرس بيظهر على السبورة';}
+$('bt').oninput=prevB;$('bm').oninput=prevB;$('bl').oninput=prevB;
 $('bq').onclick=e=>{const b=e.target.closest('.mc');if(b){$('bm').value=b.dataset.m;prevB()}};
-$('bsave').onclick=()=>{st.board={t:$('bt').value.trim(),m:$('bm').value.trim()};toast('انحفظت السبورة 📋 تظهر للأمهات بعد النشر')};
+$('bsave').onclick=()=>{const lv=$('bl').value.trim();if(lv&&!lessonEmbed(lv)){toast('رابط الدرس ما ينفع، صحّحيه أو امسحيه');return}st.board={t:$('bt').value.trim(),m:$('bm').value.trim(),l:lv};toast('انحفظت السبورة 📋 تظهر للأمهات بعد النشر')};
 // ===== الثيم =====
 const THEMES={pink:['الفصل الوردي 🌸','t_pink.jpg'],national:['اليوم الوطني 💚','t_national.jpg'],ramadan:['رمضان 🌙','t_ramadan.jpg']};
 function renderThemes(){const t=st.theme||'pink';$('wbp').dataset.th=t;$('thg').innerHTML=Object.entries(THEMES).map(([k,[n,img]])=>`<button class="thc" data-t="${k}" aria-pressed="${k===t}"><img src="${img}" alt=""><div>${n}</div></button>`).join('')}
