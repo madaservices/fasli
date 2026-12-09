@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فصلي التفاعلي</title>
+<meta name="claude:search" content="فيه ثيمات تتبدل مثل اليوم الوطني ورمضان. فصل دراسي بستايل أفلام الأنيميشن ثلاثية الأبعاد لأولياء الأمور بزاوية من الأعلى: طالبات كيوت مقسّمات على مجموعات، فوق كل طالبة لوحة اسم ملونة تُضغط، مع لوحة مضيئة باسم المعلمة وسبورة عليها عنوان الدرس. الضغط على البنت أو اسمها مع الرمز السري يفتح بطاقة الدرجات والحضور ورسالة المعلمة، وفيه بحث بالاسم. يشبه ديوراما أو مشهد فيلم أنيميشن تفاعلي.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: دافئ ومبهج، مثل مشهد افتتاحي لفيلم أنيميشن عن المدرسة
+   IDEA: ديوراما فصل؛ طبقات على أعماق مختلفة تتحرك مع إصبع الأم
+   PICTURE: الفصل المرسوم يملأ أعلى الشاشة، والبنات طبقتين أمام الخلفية، والأسماء فوقهن
+   COLOUR and TYPE: ألوان الفصل الوردية والبنفسجية، حبر بنفسجي عميق، ذهبي للنجمة؛ Tajawal فقط
+   LAYOUT: عمود جوال: رأس صغير، المشهد، أزرار، قائمة الأسماء، ثم ورقة البطاقة من الأسفل */
+:root{color-scheme:light dark;--bg:light-dark(#fbeef4,#1d1326);--card:light-dark(#fff,#2a1d36);--ink:light-dark(#3d1a5c,#f3e8ff);--soft:light-dark(#8a5aa8,#c7a9e6);--pink:#e8678f;--line:light-dark(#f3d3e2,#3d2b4d);--gold:#f5c542}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:680px;margin:0 auto;padding:14px 14px 40px}
+button,input,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.logo{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#f6a6c1,#b58be0);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex:none;box-shadow:0 6px 16px rgba(160,80,160,.3)}
+.top h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}.top p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.demo{font-size:13px;color:var(--soft);margin:-4px 0 10px}
+</style>
+<header class="top"><div class="logo" id="hLogo"></div><div><h1 id="hT"></h1><p id="hS"></p></div></header>
+
+<style>
+.room{position:relative;height:min(92vw,500px);border-radius:28px;overflow:hidden;box-shadow:0 18px 44px rgba(120,40,120,.28);background:#e9c9d8;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;perspective:1100px}
+.room:active{cursor:grabbing}
+.world{position:absolute;top:0;left:50%;height:100%;transform-style:preserve-3d;will-change:transform}
+.layer{position:absolute;inset:0;will-change:transform;pointer-events:none}.layer .girl,.layer .boardtx,.layer .tsign{pointer-events:auto}
+.bgimg{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none}
+.vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(80,20,70,.18));}
+.boardtx{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:2.5%!important;text-align:center;color:#4a2a6e;padding:2%;cursor:pointer}
+.boardtx h3{margin:0;font:800 calc(var(--u)*3.6) Tajawal;color:#b23a8a;line-height:1.25}
+.boardtx hr{width:55%;border:0;border-top:calc(var(--u)*.35) solid rgba(178,58,138,.35);margin:calc(var(--u)*.6) 0}
+.boardtx p{margin:0;font-weight:700;font-size:calc(var(--u)*2.3);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.girl{position:absolute;transform:translate(-50%,-100%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.girl img{display:block;height:100%;width:auto;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.9) rgba(70,20,60,.35));-webkit-user-drag:none;pointer-events:none}
+.girl::after{content:"";position:absolute;left:12%;right:12%;bottom:-1.5%;height:7%;border-radius:50%;background:radial-gradient(rgba(70,20,60,.35),transparent 70%);z-index:-1}
+.girl.jump img{animation:jump .75s cubic-bezier(.3,.7,.4,1)}
+@keyframes jump{0%{transform:none}18%{transform:scale(1.04,.94) translateY(2%)}45%{transform:translateY(-16%) scale(.97,1.04)}70%{transform:translateY(0) scale(1.03,.96)}100%{transform:none}}
+.spark{position:absolute;left:50%;top:6%;width:0;height:0;pointer-events:none}
+.spark i{position:absolute;width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);border-radius:50%;background:var(--c);opacity:0}
+.girl.jump .spark i{animation:sp .8s ease-out forwards}
+@keyframes sp{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1)}}
+.plq{position:absolute;left:50%;bottom:calc(100% - .5em);translate:-50% 0;z-index:3;cursor:pointer;padding:.2em;
+  filter:drop-shadow(0 0 .07em #fff) drop-shadow(0 0 .07em #fff) drop-shadow(0 0 .05em #fff) drop-shadow(0 .22em .3em rgba(70,15,60,.45));animation:beat 3.2s ease-in-out infinite;animation-delay:var(--d)}
+.plq[data-acc]:not([data-acc=""])::after{content:attr(data-acc);position:absolute;top:-.55em;right:-.15em;font-size:1.15em;filter:drop-shadow(0 .1em .1em rgba(0,0,0,.3));rotate:14deg}
+.plq span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:3.9em;height:3.6em;padding-bottom:.5em;overflow:hidden;
+  background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 45%,#fff) 0 18%,transparent 40%),linear-gradient(160deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 78%,#4a1040));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92'%3E%3Cpath d='M50 90C20 68 0 50 0 28 0 12 12 0 27 0c11 0 19 6 23 14C54 6 62 0 73 0c15 0 27 12 27 28 0 22-20 40-50 62z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92'%3E%3Cpath d='M50 90C20 68 0 50 0 28 0 12 12 0 27 0c11 0 19 6 23 14C54 6 62 0 73 0c15 0 27 12 27 28 0 22-20 40-50 62z'/%3E%3C/svg%3E") center/contain no-repeat;color:#fff;text-shadow:0 .06em .12em rgba(60,10,50,.55)}
+.plq span:not(:has(small)) b{font-size:1.1em}.plq span:not(:has(small)){padding-bottom:.6em}
+.plq b{font:800 1em/1.05 Tajawal,system-ui,sans-serif;white-space:nowrap}
+.plq small{font:800 .62em/1.1 Tajawal,system-ui,sans-serif;white-space:nowrap;opacity:.95}
+.plq span::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:shine 5s ease-in-out infinite;animation-delay:calc(var(--d) * 2)}
+@keyframes beat{0%,58%,100%{scale:1}64%{scale:1.12}70%{scale:.97}76%{scale:1.08}84%{scale:1}}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+.girl.sel .plq{animation:bigbeat .6s ease-out}
+@keyframes bigbeat{30%{scale:1.45}60%{scale:.95}100%{scale:1}}
+.mini{position:absolute;left:50%;bottom:100%;pointer-events:none;font-size:.9em;animation:fly 1.1s ease-out forwards}
+@keyframes fly{0%{opacity:0;translate:-50% 0;scale:.4}25%{opacity:1}100%{opacity:0;translate:calc(-50% + var(--x)) -3.2em;scale:1.1}}
+.girl.sel img{filter:drop-shadow(0 0 calc(var(--u)*.7) #fff) drop-shadow(0 0 calc(var(--u)*1.6) var(--c)) !important}
+.girl.sel .plq{scale:1.25;animation:none}
+.dimmed .girl:not(.sel){filter:saturate(.45) brightness(.82);transition:filter .3s}
+.girl{transition:opacity .3s,filter .3s}
+.thm{margin-top:12px;text-align:center}.thm span{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
+#thm{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.tb{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.room.fade .bgimg{transition:opacity .35s;opacity:.2}
+[data-th=national] .tsign{background:linear-gradient(160deg,#f4fff8,#dff5e8 55%,#c9eed8);color:#0f6b3a;box-shadow:0 0 0 calc(var(--u)*.35) #6fd39b,0 0 calc(var(--u)*3) #5fe39a,0 0 calc(var(--u)*7) rgba(40,200,110,.7),0 calc(var(--u)*1) calc(var(--u)*2) rgba(10,60,30,.3);animation-name:glowG}
+[data-th=national] .tsign b{background:linear-gradient(90deg,#0b6a3a,#1fa060);-webkit-background-clip:text;background-clip:text}
+[data-th=national] .tsign small{color:#2f8a57}
+@keyframes glowG{50%{box-shadow:0 0 0 calc(var(--u)*.35) #6fd39b,0 0 calc(var(--u)*4.5) #5fe39a,0 0 calc(var(--u)*11) rgba(40,200,110,.95),0 calc(var(--u)*1) calc(var(--u)*2) rgba(10,60,30,.3)}}
+[data-th=national] .boardtx h3{color:#0f7a43;font-size:calc(var(--u)*3.1)}
+[data-th=national] .boardtx{padding-top:.4%!important}
+[data-th=national] .boardtx p{flex-shrink:0;-webkit-line-clamp:1;font-size:calc(var(--u)*2.1)}[data-th=national] .boardtx hr{border-top-color:rgba(15,122,67,.35)}
+[data-th=ramadan] .tsign{background:linear-gradient(160deg,#2c1a52,#3d2470 55%,#4b2d86);color:#f6d78a;border-color:#f3cf72;box-shadow:0 0 0 calc(var(--u)*.35) #e9b949,0 0 calc(var(--u)*3) #ffd36b,0 0 calc(var(--u)*7) rgba(255,200,90,.7),0 calc(var(--u)*1) calc(var(--u)*2) rgba(20,10,40,.4);animation-name:glowR}
+[data-th=ramadan] .tsign b{background:linear-gradient(90deg,#ffe29a,#f0b43c);-webkit-background-clip:text;background-clip:text}
+[data-th=ramadan] .tsign small{color:#e8cf95}[data-th=ramadan] .tsign i{content:"";}
+@keyframes glowR{50%{box-shadow:0 0 0 calc(var(--u)*.35) #e9b949,0 0 calc(var(--u)*4.5) #ffd36b,0 0 calc(var(--u)*11) rgba(255,200,90,.95),0 calc(var(--u)*1) calc(var(--u)*2) rgba(20,10,40,.4)}}
+[data-th=ramadan] .boardtx h3{color:#6b3fb5}
+.tsign{position:absolute;left:22.6%;top:15.5%;width:15.4%;height:16%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.4);border-radius:calc(var(--u)*2.2);
+  background:linear-gradient(160deg,#fff7fb,#fde3f1 55%,#efdcff);border:calc(var(--u)*.55) solid #fff;color:#7a2a6e;text-align:center;
+  box-shadow:0 0 0 calc(var(--u)*.35) #f3a6cf,0 0 calc(var(--u)*3) #ff9fd0,0 0 calc(var(--u)*7) rgba(255,140,200,.75),0 calc(var(--u)*1) calc(var(--u)*2) rgba(90,20,80,.3);animation:glow 2.4s ease-in-out infinite}
+.tsign small{font-size:calc(var(--u)*2.1);font-weight:700;color:#a0568f}
+.tsign b{font:800 calc(var(--u)*3.1)/1.15 Tajawal;background:linear-gradient(90deg,#c2187a,#8a3fd1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tsign i{position:absolute;top:calc(var(--u)*-2.2);font-style:normal;font-size:calc(var(--u)*3.4);color:#f5b82e;text-shadow:0 0 calc(var(--u)*1.5) #ffd36b;animation:tw 1.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 calc(var(--u)*.35) #f3a6cf,0 0 calc(var(--u)*4.5) #ff9fd0,0 0 calc(var(--u)*11) rgba(255,140,200,.95),0 calc(var(--u)*1) calc(var(--u)*2) rgba(90,20,80,.3)}}
+@keyframes tw{50%{scale:1.3;rotate:20deg}}
+.bub{position:absolute;left:50%;bottom:calc(100% + var(--u)*1.2);translate:-50% 0;background:#fff;color:#3d1a5c;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*3) rgba(90,20,90,.35);text-align:center;white-space:nowrap;z-index:5;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.bub::after{content:"";position:absolute;top:100%;left:50%;translate:-50% 0;border:calc(var(--u)*1.4) solid transparent;border-top-color:#fff;border-bottom:0}
+.bub p{margin:0 0 calc(var(--u)*.8);font:800 calc(var(--u)*3.6) Tajawal}
+.bub button{border:0;border-radius:999px;padding:calc(var(--u)*.9) calc(var(--u)*2.4);min-height:36px;background:linear-gradient(135deg,var(--pink),#a46ad6);color:#fff;font-weight:800;font-size:max(14px,calc(var(--u)*2.8));cursor:pointer}
+@keyframes pop{from{scale:.3;opacity:0}}
+.heart{position:absolute;left:50%;top:-6%;font-size:calc(var(--u)*5);pointer-events:none;animation:hrt 1.4s ease-out forwards}
+@keyframes hrt{0%{opacity:0;translate:-50% 20%;scale:.4}30%{opacity:1;scale:1.2}100%{opacity:0;translate:-50% -160%;scale:1}}
+@keyframes bob{50%{translate:0 calc(var(--u)*-1)}}
+.hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(61,26,92,.85);color:#fff;font-size:14px;padding:7px 16px;border-radius:999px;pointer-events:none;transition:opacity .5s;white-space:nowrap;z-index:5}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#8a5aa8;font-weight:700;background:#f7e4ee;transition:opacity .6s;z-index:6}
+.ctrl{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.cb{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.cb:focus-visible,.girl:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+</style>
+<section class="room" id="room" aria-label="الفصل، اسحبي للتحرك داخله">
+  <div class="world" id="world">
+    <div class="layer" id="lbg"><img class="bgimg" id="bgimg" src="classroom_hi.jpg" alt="فصل دراسي ملوّن"><div class="tsign" id="tsign"><small>معلمة الفصل</small><b id="tName"></b><i>✦</i></div><div class="boardtx" id="board" role="button" tabindex="0" aria-label="السبورة"><h3 id="bt"></h3><hr><p id="bm"></p></div></div>
+    <div class="layer rowb" id="lback"></div>
+    <div class="layer" id="lfront"></div>
+  </div>
+  <div class="vign"></div>
+  <div class="load" id="load">جاري تجهيز الفصل…</div>
+  <div class="hint" id="hint">المسي بنتك أو اسمها، أو اختاري المجموعة 👇</div>
+</section>
+<div class="groups" id="groups" role="tablist" aria-label="مجموعات الفصل"></div>
+<div id="thm" style="display:none"></div>
+<div class="ctrl">
+  <button class="cb" id="goL" aria-label="تحرّكي لليسار">‹ يسار</button>
+  <button class="cb" id="center">الوسط</button>
+  <button class="cb" id="goR" aria-label="تحرّكي لليمين">يمين ›</button>
+</div>
+
+<style>
+.list{margin-top:18px}.list h2{font-size:18px;margin:0 0 8px}
+.srch input{width:100%;min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:16px}
+.srch input:focus{outline:none;border-color:var(--pink)}
+#chips{margin-top:10px;min-height:0}
+.all{margin-top:12px}.all summary{cursor:pointer;font-weight:700;color:var(--soft);min-height:32px}
+.gl{margin:10px 0 4px;font-weight:800;font-size:15px}
+.groups{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.gb{flex:none;min-width:52px;min-height:48px;padding:0 8px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.gb small{font-size:11px;font-weight:700;color:var(--soft)}
+.gb[aria-selected=true]{background:linear-gradient(135deg,var(--pink),#a46ad6);color:#fff;border-color:transparent}.gb[aria-selected=true] small{color:#ffe6f2}
+.gb:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.out{animation:wout .42s ease-in forwards}.in{animation:win .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes wout{to{opacity:0;filter:blur(2px);scale:1.22;translate:0 10%}}
+@keyframes win{from{opacity:0;scale:.86;translate:0 -4%}}
+.bgpulse{animation:bgp .9s ease-in-out}@keyframes bgp{50%{scale:1.05}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.chip:focus-visible{outline:3px solid var(--pink)}
+.codes{margin-top:18px;background:var(--card);border-radius:18px;padding:12px 14px;border:1px solid var(--line)}
+.codes summary{cursor:pointer;font-weight:700;color:var(--soft)}
+.codes ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.codes li{display:flex;justify-content:space-between;font-size:15px}.codes span{direction:ltr;font-variant-numeric:tabular-nums;color:var(--soft)}
+.priv{font-size:13px;color:var(--soft);margin-top:12px}
+</style>
+<section class="list"><h2>دوّري على بنتك</h2><div class="srch"><input id="q" type="search" placeholder="اكتبي اسم بنتك…" autocomplete="off" aria-label="ابحثي باسم الطالبة"></div><div class="chips" id="chips"></div>
+<details class="all"><summary>كل الأسماء حسب المجموعة</summary><div id="allg"></div></details></section>
+
+<p class="priv">🔒 كل بطاقة مقفلة برمز خاص بالطالبة، فكل أم تشوف بطاقة بنتها فقط.</p>
+
+<style>
+.back{position:fixed;inset:0;background:rgba(40,10,50,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.back.on{display:flex}
+.sheet{width:100%;max-width:680px;max-height:92vh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px 26px;animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.head{display:flex;align-items:center;gap:12px}
+.sheet .sub{text-align:start}.hav{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px;flex:none}
+.nm{font-size:26px;font-weight:800;line-height:1.15}.sub{color:var(--soft);font-size:14px}
+.x{margin-inline-start:auto;width:44px;height:44px;border-radius:50%;border:0;background:light-dark(#fde8f0,#3d2b4d);font-size:20px;cursor:pointer;flex:none}
+.star{display:inline-block;background:var(--gold);color:#5a3b00;font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;margin-inline-start:6px;vertical-align:middle}
+.lock{text-align:center;padding:18px 0 6px}.lock p{margin:0 0 12px;color:var(--soft)}
+.pin{width:100%;max-width:260px;font:800 28px Tajawal;letter-spacing:10px;text-align:center;direction:ltr;padding:10px;border-radius:16px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.pin:focus,.fld:focus{outline:none;border-color:var(--pink)}
+.go{display:block;margin:14px auto 0;min-height:48px;padding:0 34px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--pink),#a46ad6);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.err{color:#d2335d;min-height:24px;margin-top:8px;font-size:15px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{border:2px solid var(--line);border-radius:18px;text-align:center;padding:10px 4px}
+.stat b{display:block;font-size:clamp(22px,7vw,28px);color:var(--pink);direction:ltr}.stat span{font-size:14px;color:var(--soft)}
+.bar{margin:10px 0}.bar .t{display:flex;justify-content:space-between;font-weight:700;font-size:15px}.bar .t span{color:var(--soft);font-weight:500;white-space:nowrap}
+.track{height:12px;border-radius:6px;background:light-dark(#f7e1ea,#3a2a48);overflow:hidden;margin-top:4px}
+.fill{height:100%;border-radius:6px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.msg{margin-top:16px;background:light-dark(#f7efff,#33243f);border-radius:18px;padding:14px}
+.msg h3{margin:0 0 4px;font-size:15px;color:var(--soft)}.msg p{margin:0;font-size:17px}
+.bd{background:linear-gradient(180deg,#fff,#f6f1fb);color:#3d1a5c;border:6px solid #c9a7e8;border-radius:18px;padding:18px;margin-top:14px;text-align:center}
+.bd h3{font:800 26px Tajawal;margin:0 0 8px;color:#a0408a}.bd p{margin:0;font-size:18px}
+.fld{width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:transparent;font-size:16px;margin-top:6px}
+label.l{display:block;margin-top:12px;font-weight:700}
+.cust{margin-top:18px;border-radius:22px;padding:14px;background:light-dark(linear-gradient(160deg,#fff4f9,#f5ecff),#30223d);border:2px dashed light-dark(#f0c6dc,#4a3a5a)}
+.cust h3{margin:0 0 8px;font:800 19px Tajawal}.cust h4{margin:14px 0 6px;font-size:15px;color:var(--soft)}
+.cprev{display:flex;justify-content:center;padding:6px 0}.cpg{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cpg img{height:150px;width:auto;transition:transform .3s}
+.looks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.lk{aspect-ratio:3/4;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:3px;cursor:pointer;display:grid;place-items:end center;overflow:hidden}
+.lk img{max-width:100%;max-height:100%;display:block}.lk.on{border-color:var(--pink);box-shadow:0 0 0 3px light-dark(#fde0ec,#5a2a48)}
+.flipb{margin-top:8px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.sws{display:flex;flex-wrap:wrap;gap:8px}.sw2{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}
+.sw2.on{box-shadow:0 0 0 3px var(--ink)}
+.accs{display:flex;flex-wrap:wrap;gap:6px}.ac{min-width:46px;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.ac[data-a=""]{font-size:14px;font-weight:700}.ac.on{border-color:var(--pink);background:light-dark(#fde8f1,#4a2a40)}
+</style>
+<div class="back" id="back" role="dialog" aria-modal="true" aria-labelledby="sname"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<div id="boot" style="position:fixed;inset:0;display:grid;place-items:center;background:var(--bg,#fbf3f8);z-index:50;font:800 18px Tajawal,sans-serif;color:#6b3f8f;text-align:center;padding:24px"><div><div style="font-size:44px">🌷</div><p id="bootMsg">جاري فتح الفصل…</p></div></div>
+<script src="api.js"></script>
+<script>
+const API=window.FASLI_API;
+(async()=>{try{const r=await fetch(API,{cache:'no-store'});window.CLS=await r.json();if(!CLS.names)throw 0;
+  const m=document.getElementById('main'),sc=document.createElement('script');sc.textContent=m.textContent;document.body.appendChild(sc);
+  document.getElementById('boot').remove()}catch(e){document.getElementById('bootMsg').textContent='ما قدرنا نفتح الفصل، تأكدي من الإنترنت وحدّثي الصفحة'}})();
+</script>
+<script type="text/x-main" id="main">
+{
+const DATA=CLS.names.map(n=>({n}));
+const COLORS=['#e8678f','#a46ad6','#f29e4c','#4fb3a5','#5b8def','#d65db1','#7c6cf0','#e2725b'];
+const BARS=[['الواجبات',5,'#e8678f'],['الاختبار القصير',10,'#6fa8f2'],['المشاركة',10,'#5cc4a4'],['القراءة',10,'#b38be6']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let boardTxt={t:(CLS.board&&CLS.board.t)||'',m:(CLS.board&&CLS.board.m)||''};
+document.getElementById('hLogo').textContent=CLS.cls||'';document.getElementById('hT').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');
+document.getElementById('hS').textContent=[CLS.week,CLS.teacher].filter(Boolean).join(' · ');document.getElementById('tName').textContent=CLS.teacher||'';document.title='فصل '+(CLS.cls||'');
+const room=document.getElementById('room'),world=document.getElementById('world'),back=document.getElementById('back'),sheet=document.getElementById('sheet'),hint=document.getElementById('hint');
+const AR=2064/1152;
+// مواقع البنات بالنسبة لعرض وارتفاع الخلفية: [x, أسفل, ارتفاع, صورة]
+// الصف الخلفي ثم الأمامي
+const SEATS=[[.335,.70,.25],[.445,.695,.25],[.555,.695,.25],[.665,.70,.25],[.27,.985,.33],[.42,.99,.335],[.58,.99,.335],[.73,.985,.33]];
+const THEMES={
+ pink:{name:'الفصل الوردي 🌸',bg:'classroom_hi.jpg',hearts:['#e8678f','#9b6ee0','#f0954a','#3fae9d','#5b8def','#d65db1','#e0a32e','#e2725b','#7c6cf0','#4fb3a5']},
+ national:{name:'اليوم الوطني 💚',bg:'theme_national.jpg',board:{x0:.392,x1:.607,y0:.243,y1:.362},hearts:['#169c5a','#0f7a43','#2fb36f','#1d8a52','#43c084','#0b6a3a','#25a463','#5bc98f','#128c4d','#3aaf77']},
+ ramadan:{name:'رمضان 🌙',bg:'theme_ramadan.jpg',hearts:['#c9921a','#7a4fc9','#e0ab3a','#5e3aa8','#b8860b','#9466dd','#d9a441','#6b45bd','#c4962e','#8457d1']}};
+let THEME=THEMES[CLS.theme]?CLS.theme:'pink';
+const PLQ=new Proxy([],{get:(a,k)=>k==='length'?THEMES[THEME].hearts.length:THEMES[THEME].hearts[k]});
+const DUP=(()=>{const c={};DATA.forEach(d=>{const f=d.n.split(' ')[0];c[f]=(c[f]||0)+1});return new Set(Object.keys(c).filter(k=>c[k]>1))})();
+const PER=8,NG=Math.ceil(DATA.length/PER);
+let CUST={};try{CUST=JSON.parse(localStorage.getItem('girlLook')||'{}')||{}}catch(_){}
+const baseLook=i=>({img:(i*5+3)%12,flip:Math.floor(i/12)%2===1,hue:((i*37)%20)-10,heart:null,acc:''});
+const look=i=>Object.assign(baseLook(i),CUST[i]||{});
+const heartC=i=>look(i).heart||PLQ[i%PLQ.length];
+const seatOf=i=>{const g=Math.floor(i/PER),k=i%PER,n=Math.min(PER,DATA.length-g*PER);
+  if(n===PER)return [g,k];const order=[5,6,4,7,1,2,0,3];return [g,order[k]]};
+const DEPTH={lbg:0,lback:.18,lfront:.42};
+const mk=(i)=>{const [g,si]=seatOf(i);const [x,b,h]=SEATS[si];const s=DATA[i],L=look(i);
+  const sp=[...Array(8)].map((_,k)=>{const a=k/8*Math.PI*2;return `<i style="--c:${COLORS[(i+k)%8]};--x:${(Math.cos(a)*9).toFixed(1)}vh;--y:${(Math.sin(a)*9-4).toFixed(1)}vh"></i>`}).join('');
+  return `<div class="girl" data-i="${i}" role="button" tabindex="0" aria-label="${esc(s.n)}" style="--c:${heartC(i)};left:${x*100}%;top:${b*100}%;height:${h*100}%"><img src="hg${L.img}.webp" alt="" style="${L.flip?'transform:scaleX(-1);':''}filter:hue-rotate(${L.hue}deg) drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.9) rgba(70,20,60,.35))"><div class="spark">${sp}</div><span class="plq" data-acc="${L.acc||""}" style="--d:${(i%8*.41).toFixed(2)}s;font-size:max(${si<4?11:12}px,calc(var(--u)*${si<4?3.0:3.25}))"><span><b>${esc(s.n.split(" ")[0])}</b>${DUP.has(s.n.split(" ")[0])?`<small>${esc(s.n.split(" ").slice(1).join(" "))}</small>`:""}</span></span></div>`};
+let grp=0;const lback=document.getElementById('lback'),lfront=document.getElementById('lfront');
+function render(g){const ids=DATA.map((_,i)=>i).filter(i=>seatOf(i)[0]===g);
+  lback.innerHTML=ids.filter(i=>seatOf(i)[1]<4).map(mk).join('');lfront.innerHTML=ids.filter(i=>seatOf(i)[1]>=4).map(mk).join('')}
+render(0);
+const thmEl=document.getElementById('thm');
+function applyTheme(t,anim){THEME=t;document.documentElement.dataset.th=t;
+  thmEl.innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="tb" data-t="${k}" aria-pressed="${k===t}">${v.name}</button>`).join('');
+  {const B=THEMES[t].board||{x0:.384,x1:.613,y0:.145,y1:.322},bd=document.getElementById('board');if(bd)Object.assign(bd.style,{left:B.x0*100+'%',top:B.y0*100+'%',width:(B.x1-B.x0)*100+'%',height:(B.y1-B.y0)*100+'%'})}
+  const bg=document.getElementById('bgimg');const tsi=document.querySelector('.tsign i');if(tsi)tsi.textContent=t==='ramadan'?'🌙':t==='national'?'💚':'✦';
+  if(anim){room.classList.add('fade');setTimeout(()=>{bg.src=THEMES[t].bg;bg.onload=()=>room.classList.remove('fade');render(grp)},300)}else{bg.src=THEMES[t].bg;render(grp)}}
+thmEl.addEventListener('click',e=>{const b=e.target.closest('.tb');if(b&&b.dataset.t!==THEME)applyTheme(b.dataset.t,true)});
+applyTheme(THEME,false);
+const gbar=document.getElementById('groups');
+gbar.innerHTML=[...Array(NG)].map((_,g)=>`<button class="gb" role="tab" data-g="${g}" aria-selected="${g===0}"><small>مجموعة</small>${ar(g+1)}</button>`).join('');
+let busy=false;
+function goGroup(g,then){deselect();if(g===grp){then&&then();return}if(busy)return;busy=true;
+  gbar.querySelectorAll('.gb').forEach(b=>b.setAttribute('aria-selected',+b.dataset.g===g));
+  [lback,lfront].forEach(l=>{l.classList.remove('in');l.classList.add('out')});const bg=document.getElementById('bgimg');bg.classList.remove('bgpulse');void bg.offsetWidth;bg.classList.add('bgpulse');
+  setTimeout(()=>{grp=g;render(g);[lback,lfront].forEach(l=>{l.classList.remove('out');void l.offsetWidth;l.classList.add('in')});busy=false;then&&setTimeout(then,450)},420)}
+gbar.addEventListener('click',e=>{const b=e.target.closest('.gb');if(b){auto=false;hint.style.opacity=0;target=0;goGroup(+b.dataset.g)}});
+const chips=document.getElementById('chips'),q=document.getElementById('q');
+const norm=t=>String(t).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').trim();
+q.addEventListener('input',()=>{const v=norm(q.value);chips.innerHTML=!v?'':DATA.map((s,i)=>[s,i]).filter(([s])=>norm(s.n).includes(v)||norm(s.n).startsWith(v)).slice(0,8).map(([s,i])=>`<button class="chip" data-i="${i}">${esc(s.n)} <small style="color:var(--soft)">· مجموعة ${ar(seatOf(i)[0]+1)}</small></button>`).join('')||'<p class="sub">ما لقينا هالاسم، تأكدي من الكتابة</p>'});
+document.getElementById('allg').innerHTML=[...Array(NG)].map((_,g)=>`<div class="gl">مجموعة ${ar(g+1)}</div><div class="chips">${DATA.map((s,i)=>[s,i]).filter(([,i])=>seatOf(i)[0]===g).map(([s,i])=>`<button class="chip" data-i="${i}">${esc(s.n)}</button>`).join('')}</div>`).join('');
+const gEl=i=>document.querySelector(`.girl[data-i="${i}"]`);
+// السبورة: موقعها على الخلفية
+const BOARD=THEMES[THEME].board||{x0:.384,x1:.613,y0:.145,y1:.322};
+const board=document.getElementById('board');
+Object.assign(board.style,{left:BOARD.x0*100+'%',top:BOARD.y0*100+'%',width:(BOARD.x1-BOARD.x0)*100+'%',height:(BOARD.y1-BOARD.y0)*100+'%'});
+function paintBoard(){document.getElementById('bt').textContent=boardTxt.t;document.getElementById('bm').textContent=boardTxt.m}
+paintBoard();
+// ===== الحركة والعمق =====
+let W=1,H=1,SW=1,pan=0,vel=0,maxPan=0,auto=true,t0=performance.now(),target=null;
+const layers=['lbg','lback','lfront'].map(id=>[document.getElementById(id),DEPTH[id]]);
+function size(){W=room.clientWidth;H=room.clientHeight;SW=H*AR;world.style.width=SW+'px';world.style.marginLeft=(-SW/2)+'px';room.style.setProperty('--u',(H/100)+'px');maxPan=Math.max(0,(SW-W)/2-2)}
+new ResizeObserver(size).observe(room);size();
+function frame(now){
+  if(auto)pan=Math.sin((now-t0)/2800)*maxPan*.7;
+  else if(target!==null){pan+=(target-pan)*.1;if(Math.abs(target-pan)<.5)target=null}
+  else{pan+=vel;vel*=.92}
+  pan=Math.max(-maxPan,Math.min(maxPan,pan));
+  const k=maxPan?pan/maxPan:0;
+  world.style.transform=`translateX(${pan}px) rotateY(${(-k*5).toFixed(2)}deg)`;
+  for(const[el,d]of layers){el.style.transform=`translateX(${(pan*d).toFixed(1)}px) translateZ(${d*90}px) scale(${(1-d*.075).toFixed(3)})`}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+const bgimg=document.getElementById('bgimg');const done=()=>{const L=document.getElementById('load');if(L){L.style.opacity=0;setTimeout(()=>L.remove(),700)}};
+if(bgimg.complete)done();else bgimg.onload=done;
+let down=null,dragMoved=false,lastX=0;
+room.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};lastX=e.clientX;dragMoved=false;auto=false;target=null;vel=0;hint.style.opacity=0});
+addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX;lastX=e.clientX;if(Math.abs(e.clientX-down.x)>6)dragMoved=true;if(dragMoved){pan+=dx;vel=dx}});
+addEventListener('pointerup',()=>{down=null;setTimeout(()=>{dragMoved=false},0)});
+document.getElementById('goL').onclick=()=>{auto=false;hint.style.opacity=0;target=Math.min(maxPan,pan+W*.55)};
+document.getElementById('goR').onclick=()=>{auto=false;hint.style.opacity=0;target=Math.max(-maxPan,pan-W*.55)};
+document.getElementById('center').onclick=()=>{auto=false;target=0};
+function focusGirl(i){auto=false;hint.style.opacity=0;room.scrollIntoView({behavior:'smooth',block:'center'});goGroup(seatOf(i)[0],()=>{const el=gEl(i);const x=parseFloat(el.style.left)/100;target=Math.max(-maxPan,Math.min(maxPan,-(x-.5)*SW));setTimeout(()=>{const el=gEl(i);if(el){const h=document.createElement('div');h.className='heart';h.textContent='❤️';el.appendChild(h);setTimeout(()=>h.remove(),1500)}pick(i)},650)})}
+let selI=null;
+function select(i,msg){const el=gEl(i);if(!el)return;deselect();selI=i;el.classList.add('sel');room.classList.add('dimmed');
+  const b=document.createElement('div');b.className='bub';b.innerHTML=`<p>${msg||('أنا '+esc(DATA[i].n)+' 👋')}</p><button type="button" class="openme">افتحي بطاقتي 🔓</button>`;el.appendChild(b);
+  if(msg){const h=document.createElement('div');h.className='heart';h.textContent='❤️';el.appendChild(h);setTimeout(()=>h.remove(),1500)}
+  b.querySelector('.openme').addEventListener('click',ev=>{ev.stopPropagation();pick(i)})}
+function deselect(){room.classList.remove('dimmed');document.querySelectorAll('.girl.sel').forEach(g=>{g.classList.remove('sel');g.querySelectorAll('.bub').forEach(x=>x.remove())});selI=null}
+function pick(i){const el=gEl(i);if(!el)return;el.classList.add('sel');const pq=el.querySelector('.plq');if(pq){for(let k=0;k<5;k++){const m=document.createElement('span');m.className='mini';m.textContent=['💗','💜','💖','🩷','✨'][k];m.style.setProperty('--x',((k-2)*1.1)+'em');m.style.animationDelay=(k*70)+'ms';pq.appendChild(m);setTimeout(()=>m.remove(),1400)}}setTimeout(()=>el.classList.remove('sel'),1400);el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump');setTimeout(()=>openStudent(i),620)}
+room.addEventListener('keydown',e=>{const g=e.target.closest('.girl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.i)}if(e.target===board&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openBoard()}});
+// ===== البطاقات =====
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(rec,code){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(rec.s),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(rec.v)},key,b64(rec.c))))}
+let last=null;
+const close=()=>{back.classList.remove('on');sheet.innerHTML='';last&&last.focus&&last.focus()};
+function openSheet(html){last=document.activeElement;sheet.innerHTML='<div class="grab"></div>'+html;back.classList.add('on');const x=document.getElementById('x');if(x)x.onclick=close}
+const head=(i,star)=>`<div class="head"><div class="hav" style="background:${COLORS[i%8]}">${esc(DATA[i].n[0])}</div><div><div class="nm" id="sname">${esc(DATA[i].n)}${star?'<span class="star">★ نجمة الأسبوع</span>':''}</div><div class="sub">${esc([CLS.week,CLS.subject].filter(Boolean).join(' · '))}</div></div><button class="x" id="x" aria-label="إغلاق">✕</button></div>`;
+function openStudent(i){
+  openSheet(head(i,false)+`<form class="lock" id="f"><p>اكتبي رمز ${esc(DATA[i].n)} السري</p><input class="pin" id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="الرمز السري"><div class="err" id="err" aria-live="polite"></div><button class="go">عرض البطاقة</button></form>`);
+  const pin=document.getElementById('pin');setTimeout(()=>pin.focus(),60);
+  document.getElementById('f').onsubmit=async e=>{e.preventDefault();const val=pin.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(),err=document.getElementById('err');
+    if(val.length!==6){err.textContent='الرمز ٦ أرقام';return}err.textContent='جاري الفتح…';
+    let j;try{j=await fetch(API,{method:'POST',body:JSON.stringify({a:'card',i,code:val})}).then(r=>r.json())}catch(_){err.textContent='تعذّر الاتصال، تأكدي من الإنترنت';return}
+    if(j.ok){show(i,j.card);return}
+    err.textContent=j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':j.err==='empty'?'ما نُشرت بطاقة هالأسبوع بعد 🌷':'الرمز غير صحيح'+(j.left>0?'، باقي '+ar(j.left)+' محاولات':'');
+    if(j.err==='wrong'){pin.classList.remove('shake');void pin.offsetWidth;pin.classList.add('shake');pin.select()}};
+}
+function show(i,r){
+  openSheet(head(i,r.star)+`<div class="stats"><div class="stat"><b>${ar(r.avg)}%</b><span>المعدل</span></div><div class="stat"><b>${ar(r.att)}/${ar(5)}</b><span>الحضور</span></div><div class="stat"><b>${ar(r.hw)}/${ar(5)}</b><span>الواجبات</span></div></div>`+
+  BARS.map((b,k)=>`<div class="bar"><div class="t">${b[0]}<span>${ar(r.bars[k])} من ${ar(b[1])}</span></div><div class="track"><div class="fill" data-w="${r.bars[k]/b[1]*100}" style="background:${b[2]}"></div></div></div>`).join('')+
+  `<div class="msg"><h3>💌 رسالة المعلمة</h3><p>${esc(r.msg)}</p></div>`+custUI(i));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sheet.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%')));
+  bindCust(i);
+}
+const HEARTS=['#e8678f','#ff8fb3','#9b6ee0','#c49bff','#5b8def','#3fae9d','#7cc47a','#e0a32e','#f0954a','#e2725b'];
+const ACCS=['','👑','🎀','⭐','🌸','🦋','🌈'];
+function custUI(i){const L=look(i);
+  return `<div class="cust"><h3>🎨 زيّني ${esc(DATA[i].n.split(' ')[0])} في الفصل</h3>
+  <div class="cprev"><div class="cpg"><span class="plq cpl" data-acc="${L.acc}" style="--c:${heartC(i)};font-size:16px;position:relative;left:auto;bottom:auto;translate:none;animation:none"><span><b>${esc(DATA[i].n.split(' ')[0])}</b></span></span><img id="cimg" src="hg${L.img}.webp" alt="" style="${L.flip?'transform:scaleX(-1);':''}filter:hue-rotate(${L.hue}deg)"></div></div>
+  <h4>شكلها وتسريحتها</h4><div class="looks">${[...Array(12)].map((_,k)=>`<button class="lk ${k===L.img?'on':''}" data-k="${k}" aria-label="الشكل ${ar(k+1)}"><img src="hg${k}.webp" alt=""></button>`).join('')}</div>
+  <button class="flipb" id="cflip">↔️ اقلبي اتجاهها</button>
+  <h4>لون القلب</h4><div class="sws">${HEARTS.map(c=>`<button class="sw2 ${c===heartC(i)?'on':''}" data-c="${c}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>
+  <h4>زينة فوق القلب</h4><div class="accs">${ACCS.map(a=>`<button class="ac ${a===L.acc?'on':''}" data-a="${a}">${a||'بدون'}</button>`).join('')}</div>
+  <button class="go" id="csave">احفظي التزيين ✨</button><p class="sub" style="text-align:center;margin-top:8px">التزيين يظهر في الفصل لبنتك فقط</p></div>`}
+function bindCust(i){const box=sheet.querySelector('.cust');if(!box)return;const draft=Object.assign({},look(i));
+  const upd=()=>{const im=box.querySelector('#cimg');im.src='hg'+draft.img+'.webp';im.style.transform=draft.flip?'scaleX(-1)':'';const pl=box.querySelector('.cpl');pl.style.setProperty('--c',draft.heart||heartC(i));pl.dataset.acc=draft.acc;
+    box.querySelectorAll('.lk').forEach(b=>b.classList.toggle('on',+b.dataset.k===draft.img));box.querySelectorAll('.sw2').forEach(b=>b.classList.toggle('on',b.dataset.c===(draft.heart||heartC(i))));box.querySelectorAll('.ac').forEach(b=>b.classList.toggle('on',b.dataset.a===draft.acc))};
+  box.querySelector('.looks').onclick=e=>{const b=e.target.closest('.lk');if(b){draft.img=+b.dataset.k;draft.hue=0;box.querySelector('#cimg').style.filter='';upd()}};
+  box.querySelector('#cflip').onclick=()=>{draft.flip=!draft.flip;upd()};
+  box.querySelector('.sws').onclick=e=>{const b=e.target.closest('.sw2');if(b){draft.heart=b.dataset.c;upd()}};
+  box.querySelector('.accs').onclick=e=>{const b=e.target.closest('.ac');if(b){draft.acc=b.dataset.a;upd()}};
+  box.querySelector('#csave').onclick=()=>{CUST[i]={img:draft.img,flip:draft.flip,hue:draft.hue,heart:draft.heart,acc:draft.acc};try{localStorage.setItem('girlLook',JSON.stringify(CUST))}catch(_){}
+    close();render(grp);setTimeout(()=>pick2(i),150)}}
+function pick2(i){const el=gEl(i);if(!el)return;el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump','sel');setTimeout(()=>el.classList.remove('sel'),1400)}
+function openBoard(){openSheet(`<div class="head"><div class="nm" id="sname">📋 سبورة الفصل</div><button class="x" id="x" aria-label="إغلاق">✕</button></div><div class="bd"><h3>${esc(boardTxt.t)}</h3><p>${esc(boardTxt.m)}</p></div>`)}
+function openEdit(){
+  openSheet(`<div class="head"><div class="nm" id="sname">✏️ سبورة المعلمة</div><button class="x" id="x" aria-label="إغلاق">✕</button></div><form id="ef"><label class="l" for="et">عنوان الدرس</label><input class="fld" id="et" maxlength="40"><label class="l" for="em">رسالة عامة للبنات</label><textarea class="fld" id="em" rows="3" maxlength="120"></textarea><button class="go">اكتبي على السبورة</button><p class="sub" style="text-align:center;margin-top:10px">في النسخة الفعلية تتعدل من جدول المعلمة وتوصل لكل الأمهات</p></form>`);
+  const et=document.getElementById('et'),em=document.getElementById('em');et.value=boardTxt.t;em.value=boardTxt.m;
+  document.getElementById('ef').onsubmit=e=>{e.preventDefault();boardTxt={t:et.value.trim(),m:em.value.trim()};try{localStorage.setItem('board',JSON.stringify(boardTxt))}catch(_){}
+    paintBoard();close()};
+}
+back.addEventListener('click',e=>{if(e.target===back)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&back.classList.contains('on'))close()});
+document.addEventListener('click',e=>{if(e.target.closest('#board')){if(!dragMoved)openBoard();return}const g=e.target.closest('.girl');if(g){if(!dragMoved)pick(+g.dataset.i);return}const b=e.target.closest('.chip');if(b){focusGirl(+b.dataset.i)}});
+
+
+}
+</script>
+</body></html>
