@@ -1,0 +1,1 @@
+window.FASLI_API='PENDING';
