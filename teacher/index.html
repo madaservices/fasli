@@ -33,7 +33,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 </style>
 <section class="gate" id="gate"><form class="gcard" id="gf">
   <div class="ic">🌷</div><h1>لوحة المعلمة</h1><p id="gSub">ادخلي رمز المعلمة</p>
-  <input class="pin" id="tpin" inputmode="numeric" maxlength="8" aria-label="رمز المعلمة" autocomplete="off">
+  <input class="pin" id="tpin" inputmode="numeric" maxlength="30" aria-label="رمز المعلمة" autocomplete="off">
   <div class="err" id="gerr" aria-live="polite"></div>
   <button class="btn w">دخول</button>
   
@@ -244,7 +244,7 @@ async function login(key,silent){TKEY=key;const b=$('gf').querySelector('button'
   st={week:j.weekIdx,weeks:wks,board:CLS.board||{t:'',m:''},theme:CLS.theme||'pink',pub:CLS.pub||null};
   $('aLogo').textContent=CLS.cls||'';$('aT').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');$('aS').textContent=(CLS.teacher||'')+' · '+ar(ROSTER.length)+' طالبة';
   $('gate').remove();$('app').classList.add('on');renderAll()}
-$('gf').onsubmit=e=>{e.preventDefault();login($('tpin').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim())};
+$('gf').onsubmit=e=>{e.preventDefault();login(String($('tpin').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,''))};
 try{const k=localStorage.getItem('tkey');if(k)login(k,true)}catch(_){}
 // ===== أعلى الصفحة =====
 function renderTop(){$('wLbl').textContent=WEEKS[st.week];const w=W();const vals=Object.values(w);
