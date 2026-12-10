@@ -182,6 +182,7 @@ body.full::before{content:'';position:fixed;inset:0;background:#2b1238;z-index:7
  body.full .room::after{content:'📱↻ لفّي الجوال بالعرض لصورة أكبر';position:absolute;top:12px;right:12px;background:rgba(61,26,92,.78);color:#fff;font:700 12px Tajawal,sans-serif;padding:6px 10px;border-radius:999px;z-index:4;pointer-events:none}}
 .back{position:fixed;inset:0;background:rgba(40,10,50,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .back.on{display:flex}
+html.embed,html.embed body{background:transparent!important}html.embed .wrap{visibility:hidden}html.embed #back{visibility:visible;background:rgba(40,10,50,.35)}
 .sheet{width:100%;max-width:680px;max-height:92vh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px 26px;animation:up .35s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
@@ -249,6 +250,7 @@ label.l{display:block;margin-top:12px;font-weight:700}
 <script src="api.js"></script>
 <script>
 const API=window.FASLI_API;
+if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embed');
 (async()=>{try{window.CID=new URLSearchParams(location.search).get('c')||'demo';const r=await fetch(API+'?cls='+encodeURIComponent(CID),{cache:'no-store'});window.CLS=await r.json();if(CLS.err==='noclass'){document.getElementById('bootMsg').textContent='الرابط غير صحيح أو الفصل موقوف، تواصلي مع المعلمة';return}if(!CLS.names)throw 0;
   const m=document.getElementById('main'),sc=document.createElement('script');sc.textContent=m.textContent;document.body.appendChild(sc);
   document.getElementById('boot').remove()}catch(e){document.getElementById('bootMsg').textContent='ما قدرنا نفتح الفصل، تأكدي من الإنترنت وحدّثي الصفحة'}})();
@@ -397,6 +399,7 @@ function setFx(on,save){FX3D=on;if(on)build3();room.classList.toggle('fx3d',on);
 fxb.addEventListener('pointerdown',e=>e.stopPropagation());
 fxb.onclick=e=>{e.stopPropagation();if(FX3D){setFx(false,false);return}location.href='3d/'+(CID!=='demo'?'?c='+encodeURIComponent(CID):'')};
 setFx(FX0,false);
+setTimeout(()=>{const oid=new URLSearchParams(location.search).get('open');if(oid){const i=DATA.findIndex(d=>d.id===oid);if(i>=0)openStudent(i);else if(document.documentElement.classList.contains('embed'))try{parent.postMessage({fasli:'close'},location.origin)}catch(_){}}},0);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('full'))setFull(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full')&&!back.classList.contains('on'))setFull(false)});
 // ===== البطاقات =====
@@ -405,7 +408,7 @@ async function unlock(rec,code){const base=await crypto.subtle.importKey('raw',n
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(rec.s),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(rec.v)},key,b64(rec.c))))}
 let last=null;
-const close=()=>{back.classList.remove('on');sheet.innerHTML='';last&&last.focus&&last.focus()};
+const close=()=>{back.classList.remove('on');sheet.innerHTML='';last&&last.focus&&last.focus();if(document.documentElement.classList.contains('embed'))try{parent.postMessage({fasli:'close'},location.origin)}catch(_){}};
 function openSheet(html){last=document.activeElement;sheet.innerHTML='<div class="grab"></div>'+html;back.classList.add('on');const x=document.getElementById('x');if(x)x.onclick=close}
 const head=(i,star)=>`<div class="head"><div class="hav" style="background:${COLORS[i%8]}">${esc(DATA[i].n[0])}</div><div><div class="nm" id="sname">${esc(DATA[i].n)}${star?'<span class="star">★ نجمة الأسبوع</span>':''}</div><div class="sub">${esc([CLS.week,CLS.subject].filter(Boolean).join(' · '))}</div></div><button class="x" id="x" aria-label="إغلاق">✕</button></div>`;
 function openStudent(i){
