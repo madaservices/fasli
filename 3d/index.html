@@ -192,7 +192,7 @@ addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gyroYaw=Math.ma
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 function pickAt(e){const r=stage.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,camera);
   const objs=girls.flatMap(g=>[g.userData.sp,g.userData.pl]);const hit=ray.intersectObjects(objs,false)[0];if(hit)openGirl(girls.find(g=>g.userData.i===hit.object.userData.i));else if(focus)closeCard()}
-const card=document.getElementById('card');
+const card=document.getElementById('card');['pointerdown','pointerup'].forEach(t=>card.addEventListener(t,e=>e.stopPropagation()));
 function openGirl(g){focus=g;const p=g.position;Object.assign(goal,{tx:p.x,ty:g.userData.h*.75,tz:p.z,r:3.1,pitch:.38});yawUser=Math.max(-.35,Math.min(.35,p.x*.06));g.userData.pop=performance.now();
   burst(g);setTimeout(()=>{if(focus===g){document.getElementById('cn').textContent=DATA[g.userData.i];card.classList.add('on')}},650)}
 function closeCard(){focus=null;card.classList.remove('on');Object.assign(goal,{tx:0,ty:1.15,tz:-1,r:8.2})}
@@ -200,7 +200,7 @@ document.getElementById('cx').onclick=closeCard;
 const fxb=document.getElementById('fxb');fxb.addEventListener('pointerdown',e=>e.stopPropagation());fxb.addEventListener('pointerup',e=>e.stopPropagation());fxb.onclick=()=>{location.href='../'+(CID!=='demo'?'?c='+encodeURIComponent(CID):'')};
 function openPin(i){const id=(CLS.ids||[])[i];if(!id){location.href='../'+(CID!=='demo'?'?c='+encodeURIComponent(CID):'');return}
   const L=document.createElement('div');L.className='pinload';L.textContent='جاري فتح البطاقة…';document.body.appendChild(L);
-  const f=document.createElement('iframe');f.className='pin';f.title='بطاقة الطالبة';f.src='../?c='+encodeURIComponent(CID)+'&open='+encodeURIComponent(id)+'&embed=1';f.onload=()=>setTimeout(()=>L.remove(),400);document.body.appendChild(f);
+  const f=document.createElement('iframe');f.className='pin';f.style.colorScheme='light dark';f.title='بطاقة الطالبة';f.src='../?c='+encodeURIComponent(CID)+'&open='+encodeURIComponent(id)+'&embed=1';f.onload=()=>setTimeout(()=>L.remove(),400);document.body.appendChild(f);
   const onMsg=e=>{if(e.origin!==location.origin||!e.data||e.data.fasli!=='close')return;removeEventListener('message',onMsg);f.remove();L.remove();closeCard()};addEventListener('message',onMsg)}
 document.getElementById('cgo').onclick=()=>{if(focus)openPin(focus.userData.i)};
 // قلوب صغيرة تطير
