@@ -68,6 +68,15 @@ button,input,textarea{font:inherit;color:inherit}
 .girl.sel .plq{scale:1.25;animation:none}
 .dimmed .girl:not(.sel){filter:saturate(.45) brightness(.82);transition:filter .3s}
 .girl{transition:opacity .3s,filter .3s}
+.fx3d .world{scale:1.06}
+.fx3d .girl img{transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite;animation-delay:var(--bd,0s)}
+.fx3d .girl.jump img{animation:jump .75s cubic-bezier(.3,.7,.4,1)}
+@keyframes breathe{0%,100%{scale:1 1}50%{scale:1.012 1.028}}
+.light{position:absolute;inset:0;pointer-events:none;z-index:2;mix-blend-mode:soft-light;background:radial-gradient(55% 45% at var(--lx,50%) var(--ly,30%),rgba(255,244,225,.75),transparent 70%)}
+.shine3{position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 48%,transparent 60%);background-size:250% 100%;background-position:var(--sx,50%) 0}
+#ldust i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,250,235,.9);box-shadow:0 0 6px rgba(255,240,200,.9);opacity:0;animation:dust var(--t) linear infinite;animation-delay:var(--dl)}
+@keyframes dust{0%{opacity:0;translate:0 0}15%{opacity:.8}85%{opacity:.6}100%{opacity:0;translate:var(--dx) -22vh}}
+@media (prefers-reduced-motion:reduce){.fx3d .girl img,#ldust i{animation:none}}
 .thm{margin-top:12px;text-align:center}.thm span{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
 #thm{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .tb{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
@@ -275,10 +284,14 @@ const look=i=>Object.assign(baseLook(i),CUST[DATA[i].id]||{});
 const heartC=i=>look(i).heart||PLQ[i%PLQ.length];
 const seatOf=i=>{const g=Math.floor(i/PER),k=i%PER,n=Math.min(PER,DATA.length-g*PER);
   if(n===PER)return [g,k];const order=[5,6,4,7,1,2,0,3];return [g,order[k]]};
-const DEPTH={lbg:0,lback:.18,lfront:.42};
+const FX3D=(()=>{const f=new URLSearchParams(location.search).get('fx');if(f==='off')return false;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return false;return f==='3d'})();
+if(FX3D){const r=document.getElementById('room'),w=document.getElementById('world');r.classList.add('fx3d');
+  const d=document.createElement('div');d.className='layer';d.id='ldust';d.innerHTML=[...Array(18)].map((_,k)=>`<i style="left:${(k*53)%100}%;top:${30+(k*37)%65}%;--s:${2+k%3}px;--t:${7+k%5}s;--dl:-${(k*.9).toFixed(1)}s;--dx:${(k%2?1:-1)*(10+k*3)}px"></i>`).join('');w.appendChild(d);
+  ['light','shine3'].forEach(c=>{const e=document.createElement('div');e.className=c;r.insertBefore(e,r.querySelector('.vign'))})}
+const DEPTH={lbg:0,lback:.18,lfront:.42,ldust:.65};
 const mk=(i)=>{const [g,si]=seatOf(i);const [x,b,h]=SEATS[si];const s=DATA[i],L=look(i);
   const sp=[...Array(8)].map((_,k)=>{const a=k/8*Math.PI*2;return `<i style="--c:${COLORS[(i+k)%8]};--x:${(Math.cos(a)*9).toFixed(1)}vh;--y:${(Math.sin(a)*9-4).toFixed(1)}vh"></i>`}).join('');
-  return `<div class="girl" data-i="${i}" role="button" tabindex="0" aria-label="${esc(s.n)}" style="--c:${heartC(i)};left:${x*100}%;top:${b*100}%;height:${h*100}%"><img src="hg${L.img}.webp" alt="" style="${L.flip?'transform:scaleX(-1);':''}filter:hue-rotate(${L.hue}deg) drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.9) rgba(70,20,60,.35))"><div class="spark">${sp}</div><span class="plq" data-acc="${L.acc||""}" style="--d:${(i%8*.41).toFixed(2)}s;font-size:max(${si<4?11:12}px,calc(var(--u)*${si<4?3.0:3.25}))"><span><b>${esc(s.n.split(" ")[0])}</b>${DUP.has(s.n.split(" ")[0])?`<small>${esc(s.n.split(" ").slice(1).join(" "))}</small>`:""}</span></span></div>`};
+  return `<div class="girl" data-i="${i}" role="button" tabindex="0" aria-label="${esc(s.n)}" style="--bd:-${(i*.53%4.2).toFixed(2)}s;--c:${heartC(i)};left:${x*100}%;top:${b*100}%;height:${h*100}%"><img src="hg${L.img}.webp" alt="" style="${L.flip?'transform:scaleX(-1);':''}filter:hue-rotate(${L.hue}deg) drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.9) rgba(70,20,60,.35))"><div class="spark">${sp}</div><span class="plq" data-acc="${L.acc||""}" style="--d:${(i%8*.41).toFixed(2)}s;font-size:max(${si<4?11:12}px,calc(var(--u)*${si<4?3.0:3.25}))"><span><b>${esc(s.n.split(" ")[0])}</b>${DUP.has(s.n.split(" ")[0])?`<small>${esc(s.n.split(" ").slice(1).join(" "))}</small>`:""}</span></span></div>`};
 let grp=0;const lback=document.getElementById('lback'),lfront=document.getElementById('lfront');
 function render(g){const ids=DATA.map((_,i)=>i).filter(i=>seatOf(i)[0]===g);
   lback.innerHTML=ids.filter(i=>seatOf(i)[1]<4).map(mk).join('');lfront.innerHTML=ids.filter(i=>seatOf(i)[1]>=4).map(mk).join('')}
@@ -311,8 +324,17 @@ Object.assign(board.style,{left:BOARD.x0*100+'%',top:BOARD.y0*100+'%',width:(BOA
 function paintBoard(){document.getElementById('bt').textContent=boardTxt.t;document.getElementById('bm').textContent=boardTxt.m;document.getElementById('lbadge').hidden=!lessonEmbed(boardTxt.l)}
 paintBoard();
 // ===== الحركة والعمق =====
-let W=1,H=1,SW=1,pan=0,vel=0,maxPan=0,auto=true,t0=performance.now(),target=null;
-const layers=['lbg','lback','lfront'].map(id=>[document.getElementById(id),DEPTH[id]]);
+let camHold=0;let W=1,H=1,SW=1,pan=0,vel=0,maxPan=0,auto=true,t0=performance.now(),target=null;
+const layers=['lbg','lback','lfront','ldust'].map(id=>[document.getElementById(id),DEPTH[id]]).filter(([e])=>e);
+// ===== ثلاثي الأبعاد: ميلان الجوال/الماوس + كاميرا تقرّب على البنت =====
+let tx=0,ty=0,ttx=0,tty=0,gyro=false,g0=null,cam=0,camT=0,camX=.5,camY=.6;
+if(FX3D){
+  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;if(!g0)g0={b:e.beta,g:e.gamma};gyro=true;
+    ttx=Math.max(-1,Math.min(1,(e.gamma-g0.g)/18));tty=Math.max(-1,Math.min(1,(e.beta-g0.b)/18))});
+  room.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down)return;const r=room.getBoundingClientRect();
+    ttx=((e.clientX-r.left)/r.width-.5)*2;tty=((e.clientY-r.top)/r.height-.5)*2});
+  room.addEventListener('pointerleave',()=>{if(!gyro){ttx=0;tty=0}})}
+const back0=document.getElementById('back')||document.querySelector('.back');
 function size(){W=room.clientWidth;H=room.clientHeight;SW=H*AR;world.style.width=SW+'px';world.style.marginLeft=(-SW/2)+'px';room.style.setProperty('--u',(H/100)+'px');maxPan=Math.max(0,(SW-W)/2-2)}
 new ResizeObserver(size).observe(room);size();
 function frame(now){
@@ -321,8 +343,17 @@ function frame(now){
   else{pan+=vel;vel*=.92}
   pan=Math.max(-maxPan,Math.min(maxPan,pan));
   const k=maxPan?pan/maxPan:0;
-  world.style.transform=`translateX(${pan}px) rotateY(${(-k*5).toFixed(2)}deg)`;
-  for(const[el,d]of layers){el.style.transform=`translateX(${(pan*d).toFixed(1)}px) translateZ(${d*90}px) scale(${(1-d*.075).toFixed(3)})`}
+  if(!FX3D){world.style.transform=`translateX(${pan}px) rotateY(${(-k*5).toFixed(2)}deg)`;
+    for(const[el,d]of layers){el.style.transform=`translateX(${(pan*d).toFixed(1)}px) translateZ(${d*90}px) scale(${(1-d*.075).toFixed(3)})`}}
+  else{
+    if(!gyro&&ttx===0&&tty===0&&!down){const t=now/1000;tx+=((Math.sin(t*.7)*.35)-tx)*.03;ty+=((Math.cos(t*.5)*.25)-ty)*.03}
+    else{tx+=(ttx-tx)*.08;ty+=(tty-ty)*.08}
+    const open=back0&&back0.classList.contains('on');if(!open&&camT>0&&performance.now()>camHold)camT=0;
+    cam+=(camT-cam)*.09;const s=1+cam*.38;
+    const cx=(camX-.5)*SW,cy=(camY-.5)*H;
+    world.style.transform=`translateX(${pan.toFixed(1)}px) translate(${(-cx*(s-1)).toFixed(1)}px,${(-cy*(s-1)).toFixed(1)}px) scale(${s.toFixed(3)}) rotateY(${(-k*5+tx*4).toFixed(2)}deg) rotateX(${(-ty*3).toFixed(2)}deg)`;
+    for(const[el,d]of layers){el.style.transform=`translate(${(pan*d+tx*d*26).toFixed(1)}px,${(ty*d*14).toFixed(1)}px) translateZ(${d*90}px) scale(${(1-d*.075).toFixed(3)})`}
+    room.style.setProperty('--lx',(50+tx*30)+'%');room.style.setProperty('--ly',(30+ty*20)+'%');room.style.setProperty('--sx',(50-tx*40)+'%')}
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 const bgimg=document.getElementById('bgimg');const done=()=>{const L=document.getElementById('load');if(L){L.style.opacity=0;setTimeout(()=>L.remove(),700)}};
@@ -341,7 +372,7 @@ function select(i,msg){const el=gEl(i);if(!el)return;deselect();selI=i;el.classL
   if(msg){const h=document.createElement('div');h.className='heart';h.textContent='❤️';el.appendChild(h);setTimeout(()=>h.remove(),1500)}
   b.querySelector('.openme').addEventListener('click',ev=>{ev.stopPropagation();pick(i)})}
 function deselect(){room.classList.remove('dimmed');document.querySelectorAll('.girl.sel').forEach(g=>{g.classList.remove('sel');g.querySelectorAll('.bub').forEach(x=>x.remove())});selI=null}
-function pick(i){const el=gEl(i);if(!el)return;el.classList.add('sel');const pq=el.querySelector('.plq');if(pq){for(let k=0;k<5;k++){const m=document.createElement('span');m.className='mini';m.textContent=['💗','💜','💖','🩷','✨'][k];m.style.setProperty('--x',((k-2)*1.1)+'em');m.style.animationDelay=(k*70)+'ms';pq.appendChild(m);setTimeout(()=>m.remove(),1400)}}setTimeout(()=>el.classList.remove('sel'),1400);el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump');setTimeout(()=>openStudent(i),620)}
+function pick(i){const el=gEl(i);if(!el)return;if(FX3D){camX=parseFloat(el.style.left)/100;camY=Math.max(.35,parseFloat(el.style.top)/100-parseFloat(el.style.height)/200);camT=1;camHold=performance.now()+1500;auto=false;target=Math.max(-maxPan,Math.min(maxPan,-(camX-.5)*SW))}el.classList.add('sel');const pq=el.querySelector('.plq');if(pq){for(let k=0;k<5;k++){const m=document.createElement('span');m.className='mini';m.textContent=['💗','💜','💖','🩷','✨'][k];m.style.setProperty('--x',((k-2)*1.1)+'em');m.style.animationDelay=(k*70)+'ms';pq.appendChild(m);setTimeout(()=>m.remove(),1400)}}setTimeout(()=>el.classList.remove('sel'),1400);el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump');setTimeout(()=>openStudent(i),620)}
 room.addEventListener('keydown',e=>{const g=e.target.closest('.girl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+g.dataset.i)}if(e.target===board&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openBoard()}});
 // ===== تكبير الفصل =====
 const fsb=document.getElementById('fsb');
