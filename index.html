@@ -78,6 +78,10 @@ button,input,textarea{font:inherit;color:inherit}
 @keyframes dust{0%{opacity:0;translate:0 0}15%{opacity:.8}85%{opacity:.6}100%{opacity:0;translate:var(--dx) -22vh}}
 @media (prefers-reduced-motion:reduce){.fx3d .girl img,#ldust i{animation:none}}
 html:not([data-th=pink]) .wl{display:none}
+.room:not(.fx3d) .wl,.room:not(.fx3d) #ldust,.room:not(.fx3d) .light,.room:not(.fx3d) .shine3{display:none}
+.fxb{position:absolute;top:10px;right:10px;z-index:4;height:40px;padding:4px;border:0;border-radius:999px;background:rgba(61,26,92,.78);display:flex;gap:2px;cursor:pointer;backdrop-filter:blur(4px);direction:ltr}
+.fxb span{display:flex;align-items:center;padding:0 12px;border-radius:999px;color:#fff;font:800 13px Tajawal,sans-serif;opacity:.75;transition:background .25s,color .25s}
+.fxb span.on{background:#fff;color:#7a3d8f;opacity:1}
 .thm{margin-top:12px;text-align:center}.thm span{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
 #thm{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .tb{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
@@ -126,6 +130,7 @@ html:not([data-th=pink]) .wl{display:none}
   <div class="vign"></div>
   <div class="load" id="load">جاري تجهيز الفصل…</div>
   <button class="fsb" id="fsb" type="button" aria-pressed="false">⛶ تكبير</button>
+  <button class="fxb" id="fxb" type="button" aria-label="طريقة عرض الفصل"><span data-m="2">2D</span><span data-m="3">3D</span></button>
   <div class="hint" id="hint">المسي بنتك أو اسمها، أو اختاري المجموعة 👇</div>
 </section>
 <div class="groups" id="groups" role="tablist" aria-label="مجموعات الفصل"></div>
@@ -285,11 +290,12 @@ const look=i=>Object.assign(baseLook(i),CUST[DATA[i].id]||{});
 const heartC=i=>look(i).heart||PLQ[i%PLQ.length];
 const seatOf=i=>{const g=Math.floor(i/PER),k=i%PER,n=Math.min(PER,DATA.length-g*PER);
   if(n===PER)return [g,k];const order=[5,6,4,7,1,2,0,3];return [g,order[k]]};
-const FX3D=(()=>{const f=new URLSearchParams(location.search).get('fx');if(f==='off')return false;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return false;return f==='3d'})();
-if(FX3D){const r=document.getElementById('room'),w=document.getElementById('world');r.classList.add('fx3d');
+let FX3D=false,built3=false;
+const FX0=(()=>{const f=new URLSearchParams(location.search).get('fx');if(f==='3d')return true;if(f==='off')return false;let p=null;try{p=localStorage.getItem('fx3d_pref')}catch(_){}if(p==='1')return true;if(p==='0')return false;return false})();
+function build3(){if(built3)return;built3=true;const r=document.getElementById('room'),w=document.getElementById('world');
   const lb=document.getElementById('lback');[['lfloor',['layer_floor.webp']],['lwalls',['layer_left.webp','layer_right.webp']]].forEach(([id,fs])=>{const L=document.createElement('div');L.className='layer wl';L.id=id;fs.forEach(f=>{const im=new Image();im.className='bgimg';im.alt='';im.src=f;im.onerror=()=>L.remove();L.appendChild(im)});w.insertBefore(L,lb)});{const ts=document.getElementById('tsign'),S=document.createElement('div');S.className='layer';S.id='lsign';if(ts)S.appendChild(ts);w.insertBefore(S,lb)}
   const d=document.createElement('div');d.className='layer';d.id='ldust';d.innerHTML=[...Array(18)].map((_,k)=>`<i style="left:${(k*53)%100}%;top:${30+(k*37)%65}%;--s:${2+k%3}px;--t:${7+k%5}s;--dl:-${(k*.9).toFixed(1)}s;--dx:${(k%2?1:-1)*(10+k*3)}px"></i>`).join('');w.appendChild(d);
-  ['light','shine3'].forEach(c=>{const e=document.createElement('div');e.className=c;r.insertBefore(e,r.querySelector('.vign'))})}
+  ['light','shine3'].forEach(c=>{const e=document.createElement('div');e.className=c;r.insertBefore(e,r.querySelector('.vign'))});relayer()}
 const DEPTH={lbg:0,lfloor:.05,lwalls:.11,lsign:.125,lback:.18,lfront:.42,ldust:.65};
 const mk=(i)=>{const [g,si]=seatOf(i);const [x,b,h]=SEATS[si];const s=DATA[i],L=look(i);
   const sp=[...Array(8)].map((_,k)=>{const a=k/8*Math.PI*2;return `<i style="--c:${COLORS[(i+k)%8]};--x:${(Math.cos(a)*9).toFixed(1)}vh;--y:${(Math.sin(a)*9-4).toFixed(1)}vh"></i>`}).join('');
@@ -327,10 +333,10 @@ function paintBoard(){document.getElementById('bt').textContent=boardTxt.t;docum
 paintBoard();
 // ===== الحركة والعمق =====
 let camHold=0;let W=1,H=1,SW=1,pan=0,vel=0,maxPan=0,auto=true,t0=performance.now(),target=null;
-const layers=['lbg','lfloor','lwalls','lsign','lback','lfront','ldust'].map(id=>[document.getElementById(id),DEPTH[id]]).filter(([e])=>e);
+let layers=[];function relayer(){layers=['lbg','lfloor','lwalls','lsign','lback','lfront','ldust'].map(id=>[document.getElementById(id),DEPTH[id],id]).filter(([e])=>e)}relayer();
 // ===== ثلاثي الأبعاد: ميلان الجوال/الماوس + كاميرا تقرّب على البنت =====
 let tx=0,ty=0,ttx=0,tty=0,gyro=false,g0=null,cam=0,camT=0,camX=.5,camY=.6;
-if(FX3D){
+{
   addEventListener('deviceorientation',e=>{if(e.gamma==null)return;if(!g0)g0={b:e.beta,g:e.gamma};gyro=true;
     ttx=Math.max(-1,Math.min(1,(e.gamma-g0.g)/18));tty=Math.max(-1,Math.min(1,(e.beta-g0.b)/18))});
   room.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down)return;const r=room.getBoundingClientRect();
@@ -346,7 +352,7 @@ function frame(now){
   pan=Math.max(-maxPan,Math.min(maxPan,pan));
   const k=maxPan?pan/maxPan:0;
   if(!FX3D){world.style.transform=`translateX(${pan}px) rotateY(${(-k*5).toFixed(2)}deg)`;
-    for(const[el,d]of layers){el.style.transform=`translateX(${(pan*d).toFixed(1)}px) translateZ(${d*90}px) scale(${(1-d*.075).toFixed(3)})`}}
+    for(let[el,d,id]of layers){if(id==='lsign')d=0;el.style.transform=`translateX(${(pan*d).toFixed(1)}px) translateZ(${d*90}px) scale(${(1-d*.075).toFixed(3)})`}}
   else{
     if(!gyro&&ttx===0&&tty===0&&!down){const t=now/1000;tx+=((Math.sin(t*.7)*.35)-tx)*.03;ty+=((Math.cos(t*.5)*.25)-ty)*.03}
     else{tx+=(ttx-tx)*.08;ty+=(tty-ty)*.08}
@@ -384,6 +390,13 @@ function setFull(on){document.body.classList.toggle('full',on);fsb.textContent=o
   setTimeout(size,60);if(!on)room.scrollIntoView({block:'center'})}
 fsb.addEventListener('pointerdown',e=>e.stopPropagation());
 fsb.onclick=e=>{e.stopPropagation();setFull(!document.body.classList.contains('full'))};
+const fxb=document.getElementById('fxb');
+function setFx(on,save){FX3D=on;if(on)build3();room.classList.toggle('fx3d',on);cam=0;camT=0;tx=ty=0;
+  fxb.querySelectorAll('span').forEach(x=>x.classList.toggle('on',(x.dataset.m==='3')===on));fxb.setAttribute('aria-pressed',on);
+  if(save){try{localStorage.setItem('fx3d_pref',on?'1':'0')}catch(_){}}}
+fxb.addEventListener('pointerdown',e=>e.stopPropagation());
+fxb.onclick=e=>{e.stopPropagation();setFx(!FX3D,true)};
+setFx(FX0,false);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('full'))setFull(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full')&&!back.classList.contains('on'))setFull(false)});
 // ===== البطاقات =====
