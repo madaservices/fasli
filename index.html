@@ -234,7 +234,7 @@ label.l{display:block;margin-top:12px;font-weight:700}
 <script src="api.js"></script>
 <script>
 const API=window.FASLI_API;
-(async()=>{try{const r=await fetch(API,{cache:'no-store'});window.CLS=await r.json();if(!CLS.names)throw 0;
+(async()=>{try{window.CID=new URLSearchParams(location.search).get('c')||'demo';const r=await fetch(API+'?c='+encodeURIComponent(CID),{cache:'no-store'});window.CLS=await r.json();if(CLS.err==='noclass'){document.getElementById('bootMsg').textContent='الرابط غير صحيح أو الفصل موقوف، تواصلي مع المعلمة';return}if(!CLS.names)throw 0;
   const m=document.getElementById('main'),sc=document.createElement('script');sc.textContent=m.textContent;document.body.appendChild(sc);
   document.getElementById('boot').remove()}catch(e){document.getElementById('bootMsg').textContent='ما قدرنا نفتح الفصل، تأكدي من الإنترنت وحدّثي الصفحة'}})();
 </script>
@@ -269,7 +269,7 @@ let THEME=THEMES[CLS.theme]?CLS.theme:'pink';
 const PLQ=new Proxy([],{get:(a,k)=>k==='length'?THEMES[THEME].hearts.length:THEMES[THEME].hearts[k]});
 const DUP=(()=>{const c={};DATA.forEach(d=>{const f=d.n.split(' ')[0];c[f]=(c[f]||0)+1});return new Set(Object.keys(c).filter(k=>c[k]>1))})();
 const PER=8,NG=Math.ceil(DATA.length/PER);
-let CUST={};try{CUST=JSON.parse(localStorage.getItem('girlLook2')||'{}')||{}}catch(_){}
+let CUST={};try{CUST=JSON.parse(localStorage.getItem('girlLook2_'+CID)||'{}')||{}}catch(_){}
 const baseLook=i=>({img:(i*5+3)%12,flip:Math.floor(i/12)%2===1,hue:((i*37)%20)-10,heart:null,acc:''});
 const look=i=>Object.assign(baseLook(i),CUST[DATA[i].id]||{});
 const heartC=i=>look(i).heart||PLQ[i%PLQ.length];
@@ -367,7 +367,7 @@ function openStudent(i){
   const pin=document.getElementById('pin');setTimeout(()=>pin.focus(),60);
   document.getElementById('f').onsubmit=async e=>{e.preventDefault();const val=String(pin.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,''),err=document.getElementById('err');
     if(val.length!==6){err.textContent='الرمز ٦ أرقام';return}err.textContent='جاري الفتح…';
-    let j;try{j=await fetch(API,{method:'POST',body:JSON.stringify({a:'card',id:DATA[i].id,code:val})}).then(r=>r.json())}catch(_){err.textContent='تعذّر الاتصال، تأكدي من الإنترنت';return}
+    let j;try{j=await fetch(API,{method:'POST',body:JSON.stringify({a:'card',c:CID,id:DATA[i].id,code:val})}).then(r=>r.json())}catch(_){err.textContent='تعذّر الاتصال، تأكدي من الإنترنت';return}
     if(j.ok){show(i,j.card);return}
     err.textContent=j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':j.err==='empty'?'ما نُشرت بطاقة هالأسبوع بعد 🌷':'الرمز غير صحيح'+(j.left>0?'، باقي '+ar(j.left)+' محاولات':'');
     if(j.err==='wrong'){pin.classList.remove('shake');void pin.offsetWidth;pin.classList.add('shake');pin.select()}};
@@ -403,7 +403,7 @@ function bindCust(i){const box=sheet.querySelector('.cust');if(!box)return;const
   box.querySelector('#cflip').onclick=()=>{draft.flip=!draft.flip;upd()};
   box.querySelector('.sws').onclick=e=>{const b=e.target.closest('.sw2');if(b){draft.heart=b.dataset.c;upd()}};
   box.querySelector('.accs').onclick=e=>{const b=e.target.closest('.ac');if(b){draft.acc=b.dataset.a;upd()}};
-  box.querySelector('#csave').onclick=()=>{CUST[DATA[i].id]={img:draft.img,flip:draft.flip,hue:draft.hue,heart:draft.heart,acc:draft.acc};try{localStorage.setItem('girlLook2',JSON.stringify(CUST))}catch(_){}
+  box.querySelector('#csave').onclick=()=>{CUST[DATA[i].id]={img:draft.img,flip:draft.flip,hue:draft.hue,heart:draft.heart,acc:draft.acc};try{localStorage.setItem('girlLook2_'+CID,JSON.stringify(CUST))}catch(_){}
     close();render(grp);setTimeout(()=>pick2(i),150)}}
 function pick2(i){const el=gEl(i);if(!el)return;el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump','sel');setTimeout(()=>el.classList.remove('sel'),1400)}
 function openLesson(src){const d=document.createElement('div');d.className='lesson';d.setAttribute('role','dialog');d.setAttribute('aria-label','عرض الدرس');
