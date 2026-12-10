@@ -358,11 +358,11 @@ function renderBoard(){renderThemes();$('bt').value=st.board.t;$('bm').value=st.
 function prevB(){$('pbt').textContent=$('bt').value||'عنوان الدرس';$('pbm').textContent=$('bm').value;$('btc').textContent=ar($('bt').value.length)+'/'+ar(40);$('bmc').textContent=ar($('bm').value.length)+'/'+ar(110);const lv=$('bl').value.trim(),le=lessonEmbed(lv);$('plb').hidden=!le;$('bln').className='lnote'+(lv&&!le?' bad':le?' good':'');if(lv&&!le)$('bln').textContent='الرابط ما ينفع، لازم يكون من Google Slides أو يوتيوب أو Drive';else if(le)$('bln').textContent='✓ الرابط تمام، الدرس بيظهر على السبورة';}
 $('bt').oninput=prevB;$('bm').oninput=prevB;$('bl').oninput=prevB;
 $('bq').onclick=e=>{const b=e.target.closest('.mc');if(b){$('bm').value=b.dataset.m;prevB()}};
-$('bsave').onclick=()=>{const lv=$('bl').value.trim();if(lv&&!lessonEmbed(lv)){toast('رابط الدرس ما ينفع، صحّحيه أو امسحيه');return}st.board={t:$('bt').value.trim(),m:$('bm').value.trim(),l:lv};toast('انحفظت السبورة 📋 تظهر للأمهات بعد النشر')};
+$('bsave').onclick=()=>{const lv=$('bl').value.trim();if(lv&&!lessonEmbed(lv)){toast('رابط الدرس ما ينفع، صحّحيه أو امسحيه');return}st.board={t:$('bt').value.trim(),m:$('bm').value.trim(),l:lv};const b=$('bsave');b.disabled=true;post({a:'tboard',board:st.board,theme:st.theme||'pink'}).then(j=>{if(!j.ok)throw 0;toast('انحفظت السبورة 📋 وظهرت للأمهات')}).catch(()=>toast('ما انحفظت، تأكدي من الإنترنت')).finally(()=>b.disabled=false)};
 // ===== الثيم =====
 const THEMES={pink:['الفصل الوردي 🌸','t_pink.jpg'],national:['اليوم الوطني 💚','t_national.jpg'],ramadan:['رمضان 🌙','t_ramadan.jpg']};
 function renderThemes(){const t=st.theme||'pink';$('wbp').dataset.th=t;$('thg').innerHTML=Object.entries(THEMES).map(([k,[n,img]])=>`<button class="thc" data-t="${k}" aria-pressed="${k===t}"><img src="${img}" alt=""><div>${n}</div></button>`).join('')}
-$('thg').onclick=e=>{const b=e.target.closest('.thc');if(!b)return;st.theme=b.dataset.t;renderThemes();toast('تغيّر الثيم إلى '+THEMES[st.theme][0]+' — يظهر للأمهات بعد النشر')};
+$('thg').onclick=e=>{const b=e.target.closest('.thc');if(!b)return;st.theme=b.dataset.t;renderThemes();post({a:'tboard',board:st.board,theme:st.theme}).then(j=>{if(!j.ok)throw 0;toast('تغيّر الثيم إلى '+THEMES[st.theme][0]+' وظهر للأمهات')}).catch(()=>toast('ما انحفظ الثيم، تأكدي من الإنترنت'))};
 // ===== الرموز =====
 let sure=-1,fresh=-1;
 function newCode(){const used=new Set(ROSTER.map(s=>s.code));let c;do{const a=new Uint32Array(1);crypto.getRandomValues(a);c=String(100000+a[0]%900000)}while(used.has(c));return c}
