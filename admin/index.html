@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>إدارة فصلي التفاعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1fb,#17111f);--card:light-dark(#fff,#241a30);--ink:light-dark(#2d1645,#f1e6ff);--soft:light-dark(#81689a,#b9a2d3);--line:light-dark(#eadff4,#3a2a4a);--pink:#e2618d;--violet:#9a63d6;--ok:#2fa58a;--bad:#c2453a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Tajawal,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:24px;margin:6px 0 2px}.sub{color:var(--soft);margin:0 0 16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;margin-bottom:14px}
+.fld{width:100%;height:46px;border:2px solid var(--line);border-radius:14px;padding:0 12px;font:700 16px Tajawal;background:transparent;color:var(--ink)}
+.fld:focus{outline:none;border-color:var(--violet)}
+label{display:block;font-weight:700;font-size:14px;color:var(--soft)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--pink),var(--violet));color:#fff;font:800 15px Tajawal;cursor:pointer}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn.danger{background:transparent;border:2px solid var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.5}
+.cls{display:grid;gap:8px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.top h3{margin:0;font-size:19px}.meta{color:var(--soft);font-size:14px}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}.on{background:#e3f6ee;color:#1d8a52}.off{background:#fde8e8;color:var(--bad)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.key{font:800 18px ui-monospace,monospace;letter-spacing:2px;direction:ltr;display:inline-block}
+.gate{max-width:380px;margin:12vh auto;text-align:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:#3d1a5c;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;transition:.3s;z-index:9;max-width:92vw;text-align:center}.toast.on{transform:translateX(-50%)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.stat{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px}.stat b{font-size:24px;display:block}.stat span{color:var(--soft);font-size:13px}
+.edit{display:none;gap:8px}.edit.open{display:grid}
+.err{color:var(--bad);min-height:24px;font-weight:700}
+</style></head><body>
+<section class="gate" id="gate"><h1>🔐 إدارة فصلي التفاعلي</h1><p class="sub">لخالد فقط</p>
+<form id="gf"><input class="fld" id="ak" inputmode="numeric" maxlength="30" placeholder="رمز الإدارة" autocomplete="off" style="text-align:center;letter-spacing:4px"><p class="err" id="gerr"></p><button class="btn">دخول</button></form></section>
+<main class="wrap" id="app" hidden>
+<h1>🏫 فصلي التفاعلي — الإدارة</h1><p class="sub">كل الفصول والمعلمات في مكان واحد</p>
+<div class="stats" id="stats"></div>
+<div class="box"><h3 style="margin:0 0 10px">＋ إضافة معلمة / فصل جديد</h3>
+<form id="cf" class="grid3"><label>اسم المعلمة<input class="fld" id="cT" maxlength="40" placeholder="أ. سارة محمد" required></label><label>الفصل<input class="fld" id="cC" maxlength="20" placeholder="٢/٣" required></label><label>المادة<input class="fld" id="cS" maxlength="40" placeholder="لغتي أو معلمة صف"></label>
+<button class="btn" style="align-self:end">إنشاء الفصل</button></form></div>
+<input class="fld" id="q" placeholder="🔎 ابحث باسم المعلمة أو الفصل" style="margin-bottom:12px">
+<div id="list"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="../api.js"></script>
+<script>
+{
+const API=window.FASLI_API,$=id=>document.getElementById(id);let AK='',CL=[];
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
+const post=o=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign({admin:AK},o))}).then(r=>r.json());
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+const base=location.origin+location.pathname.replace(/admin\/?(index\.html)?$/,'');
+const pl=c=>base+'?c='+c.id, tl=c=>base+'teacher/?c='+c.id;
+const msg=c=>`أهلًا ${c.teacher} 🌷\nهذي روابط فصلك (${c.cls}) في «فصلي التفاعلي»:\n\n👩‍🏫 لوحة المعلمة:\n${tl(c)}\n🔑 رمز الدخول: ${c.key}\n\n👩‍👧 رابط الأمهات (أرسليه في قروب الأمهات):\n${pl(c)}\n\n⚠️ رمز الدخول لك أنتِ فقط، لا ترسلينه لأحد.`;
+async function copy(t,m){try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast(m)}
+async function login(k,silent){AK=k;$('gerr').textContent=silent?'':'جاري الدخول…';let j;try{j=await post({a:'alist'})}catch(_){$('gerr').textContent='تعذّر الاتصال';return}
+  if(!j.ok){$('gerr').textContent=j.err==='locked'?'محاولات كثيرة، جرّب بعد ٥ دقائق':silent?'':'الرمز غير صحيح';try{localStorage.removeItem('akey')}catch(_){}return}
+  try{localStorage.setItem('akey',k)}catch(_){}CL=j.classes;$('gate').remove();$('app').hidden=false;render()}
+$('gf').onsubmit=e=>{e.preventDefault();login(norm($('ak').value))};
+try{const k=localStorage.getItem('akey');if(k)login(k,true)}catch(_){}
+async function reload(){const j=await post({a:'alist'});if(j.ok){CL=j.classes;render()}}
+let sure={};
+function render(){const q=$('q').value.trim();const L=CL.filter(c=>!q||(c.teacher+' '+c.cls+' '+c.subject).includes(q));
+  const tot=CL.reduce((a,c)=>a+c.count,0),act=CL.filter(c=>c.active).length;
+  $('stats').innerHTML=`<div class="stat"><b>${ar(CL.length)}</b><span>فصل</span></div><div class="stat"><b>${ar(act)}</b><span>مفعّل</span></div><div class="stat"><b>${ar(tot)}</b><span>طالبة</span></div>`;
+  $('list').innerHTML=L.map(c=>`<div class="box cls" data-id="${c.id}"><div class="top"><div><h3>${esc(c.teacher)} · فصل ${esc(c.cls)}</h3><div class="meta">${esc(c.subject||'—')} · ${ar(c.count)} طالبة · ${c.pub?'آخر نشر '+esc(c.pub):'ما نشرت للحين'} · أُنشئ ${esc(c.created)}</div></div><span class="tag ${c.active?'on':'off'}">${c.active?'مفعّل':'موقوف'}</span></div>
+   <div class="meta">رمز المعلمة: <span class="key">${esc(c.key)}</span></div>
+   <div class="acts"><button class="btn sm" data-a="msg">📋 نسخ رسالة المعلمة</button><button class="btn ghost sm" data-a="pl">رابط الأمهات</button><button class="btn ghost sm" data-a="tl">رابط المعلمة</button><a class="btn ghost sm" style="display:inline-grid;place-items:center;text-decoration:none" href="${tl(c)}" target="_blank" rel="noopener">فتح اللوحة ↗</a></div>
+   <div class="acts"><button class="btn ghost sm" data-a="ed">✏️ تعديل</button><button class="btn ghost sm" data-a="key">${sure[c.id]==='key'?'متأكد؟ الرمز القديم بيوقف':'🔄 رمز جديد للمعلمة'}</button><button class="btn ghost sm" data-a="tog">${c.active?'⏸️ إيقاف الفصل':'▶️ تفعيل الفصل'}</button><button class="btn danger sm" data-a="del">${sure[c.id]==='del'?'متأكد؟ يحذف كل بيانات الفصل نهائيًا':'🗑️ حذف'}</button></div>
+   <div class="edit" id="e-${c.id}"><div class="grid3"><label>اسم المعلمة<input class="fld" data-f="teacher" value="${esc(c.teacher)}" maxlength="40"></label><label>الفصل<input class="fld" data-f="cls" value="${esc(c.cls)}" maxlength="20"></label><label>المادة<input class="fld" data-f="subject" value="${esc(c.subject)}" maxlength="40"></label></div><button class="btn sm" data-a="save">حفظ</button></div></div>`).join('')||'<div class="box meta">ما فيه فصول للحين، أضف أول معلمة من فوق.</div>'}
+$('q').oninput=render;
+$('cf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
+  try{const j=await post({a:'acreate',teacher:$('cT').value.trim(),cls:$('cC').value.trim(),subject:$('cS').value.trim()});if(!j.ok)throw 0;$('cf').reset();await reload();const c=CL.find(x=>x.id===j.id);if(c)copy(msg(c),'انشأ الفصل ✨ ونُسخت رسالة المعلمة، أرسلها لها');}catch(_){toast('ما انشأ، جرّب مرة ثانية')}b.disabled=false};
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.cls'),c=CL.find(x=>x.id===box.dataset.id),a=b.dataset.a;
+  if(a==='msg')return copy(msg(c),'نُسخت رسالة المعلمة 📋');
+  if(a==='pl')return copy(pl(c),'نُسخ رابط الأمهات');
+  if(a==='tl')return copy(tl(c),'نُسخ رابط المعلمة');
+  if(a==='ed'){$('e-'+c.id).classList.toggle('open');return}
+  if(a==='save'){const o={a:'aupdate',id:c.id};box.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=i.value);b.disabled=true;const j=await post(o).catch(()=>({}));b.disabled=false;if(j.ok){toast('انحفظ ✓');reload()}else toast('ما انحفظ');return}
+  if(a==='tog'){b.disabled=true;const j=await post({a:'aupdate',id:c.id,active:!c.active}).catch(()=>({}));if(j.ok){toast(c.active?'انوقف الفصل ⏸️ الروابط ما تفتح':'تفعّل الفصل ▶️');reload()}else{toast('ما تم');b.disabled=false}return}
+  if(a==='key'||a==='del'){if(sure[c.id]!==a){sure={[c.id]:a};render();setTimeout(()=>{sure={};render()},5000);return}sure={};b.disabled=true;
+    if(a==='key'){const j=await post({a:'akey',id:c.id}).catch(()=>({}));if(j.ok){await reload();toast('رمز جديد: '+j.key+' — أرسله للمعلمة')}else toast('ما تم')}
+    else{const j=await post({a:'adelete',id:c.id}).catch(()=>({}));if(j.ok){toast('انحذف الفصل');reload()}else toast('ما تم')}
+    return}};
+}
+</script></body></html>
