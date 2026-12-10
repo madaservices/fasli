@@ -291,7 +291,7 @@ const heartC=i=>look(i).heart||PLQ[i%PLQ.length];
 const seatOf=i=>{const g=Math.floor(i/PER),k=i%PER,n=Math.min(PER,DATA.length-g*PER);
   if(n===PER)return [g,k];const order=[5,6,4,7,1,2,0,3];return [g,order[k]]};
 let FX3D=false,built3=false;
-const FX0=(()=>{const f=new URLSearchParams(location.search).get('fx');if(f==='3d')return true;if(f==='off')return false;let p=null;try{p=localStorage.getItem('fx3d_pref')}catch(_){}if(p==='1')return true;if(p==='0')return false;return false})();
+const FX0=(()=>{const f=new URLSearchParams(location.search).get('fx');if(f==='3d')return true;if(f==='off')return false;return false})();
 function build3(){if(built3)return;built3=true;const r=document.getElementById('room'),w=document.getElementById('world');
   const lb=document.getElementById('lback');[['lfloor',['layer_floor.webp']],['lwalls',['layer_left.webp','layer_right.webp']]].forEach(([id,fs])=>{const L=document.createElement('div');L.className='layer wl';L.id=id;fs.forEach(f=>{const im=new Image();im.className='bgimg';im.alt='';im.src=f;im.onerror=()=>L.remove();L.appendChild(im)});w.insertBefore(L,lb)});{const ts=document.getElementById('tsign'),S=document.createElement('div');S.className='layer';S.id='lsign';if(ts)S.appendChild(ts);w.insertBefore(S,lb)}
   const d=document.createElement('div');d.className='layer';d.id='ldust';d.innerHTML=[...Array(18)].map((_,k)=>`<i style="left:${(k*53)%100}%;top:${30+(k*37)%65}%;--s:${2+k%3}px;--t:${7+k%5}s;--dl:-${(k*.9).toFixed(1)}s;--dx:${(k%2?1:-1)*(10+k*3)}px"></i>`).join('');w.appendChild(d);
@@ -395,7 +395,7 @@ function setFx(on,save){FX3D=on;if(on)build3();room.classList.toggle('fx3d',on);
   fxb.querySelectorAll('span').forEach(x=>x.classList.toggle('on',(x.dataset.m==='3')===on));fxb.setAttribute('aria-pressed',on);
   if(save){try{localStorage.setItem('fx3d_pref',on?'1':'0')}catch(_){}}}
 fxb.addEventListener('pointerdown',e=>e.stopPropagation());
-fxb.onclick=e=>{e.stopPropagation();setFx(!FX3D,true)};
+fxb.onclick=e=>{e.stopPropagation();if(FX3D){setFx(false,false);return}location.href='3d/'+(CID!=='demo'?'?c='+encodeURIComponent(CID):'')};
 setFx(FX0,false);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('full'))setFull(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('full')&&!back.classList.contains('on'))setFull(false)});
