@@ -206,6 +206,14 @@ textarea.fld,input.fld{width:100%;padding:10px 14px;border-radius:16px;border:2p
 </style>
 <section class="panel" id="p-cd">
   <div class="ctop"><p class="qnote" style="margin:0">كل أم تاخذ رمز بنتها فقط. انسخي القائمة وأرسليها، أو انسخي رمز وحدة. 🔄 يعطي البنت رمز جديد ويوقف القديم.</p><button class="btn ghost" id="copyAll">📋 نسخ كل الرموز</button></div>
+  <details class="box" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:800">⚙️ إعدادات الفصل والروابط</summary>
+    <div style="display:grid;gap:8px;margin-top:10px"><label>اسم الفصل<input class="fld" id="iCls" maxlength="20"></label><label>المادة (أو «معلمة صف»)<input class="fld" id="iSub" maxlength="40"></label><label>اسم المعلمة<input class="fld" id="iTea" maxlength="40"></label>
+    <button class="btn" id="iSave" type="button">حفظ الإعدادات</button>
+    <button class="btn ghost" id="iLink" type="button">📋 نسخ رابط الأمهات</button></div></details>
+  <details class="box" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:800">📝 إضافة أسماء كثيرة مرة وحدة</summary>
+    <p class="qnote" style="margin:8px 0">الصقي الأسماء، كل اسم في سطر (حتى ٨٠ اسم). كل بنت يطلع لها رمز تلقائي.</p>
+    <textarea class="fld" id="bulkN" rows="6" placeholder="نورة محمد&#10;لين عبدالله&#10;..."></textarea>
+    <button class="btn" id="bulkAdd" type="button" style="margin-top:8px">إضافة الأسماء</button></details>
   <form class="addf" id="addf"><input class="fld" id="addn" maxlength="40" placeholder="اسم الطالبة الجديدة" aria-label="اسم الطالبة الجديدة" autocomplete="off"><button class="btn">＋ إضافة طالبة</button></form>
   <div class="cgrid" id="cg"></div>
 </section>
@@ -264,7 +272,8 @@ const DAYS=['أحد','اثنين','ثلاثاء','أربعاء','خميس'];
 const QUICK=['مبدعة هذا الأسبوع 🌟','قراءتها تحسنت كثير 📖','نحتاج متابعة الواجبات بالبيت','مشاركتها رائعة في الحصة 👏','فخورة فيها ما شاء الله 💜','تحتاج تدريب ١٠ دقائق يوميًا على القراءة'];
 const BQ=['أحسنتنّ يا بنات 🌸','لا تنسين واجب الأربعاء','بكرة اختبار قصير، راجعن الدرس','نجمة الأسبوع تستاهل التصفيق 👏'];
 const PER=8;let NG=0;let SUBJ=[],MAST={},HIDE=false;const API=window.FASLI_API;let TKEY='',CLS={};
-const post=o=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign({key:TKEY},o))}).then(r=>r.json());
+const CID=new URLSearchParams(location.search).get('c')||'demo',TK='tkey_'+CID;
+const post=o=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign({key:TKEY,c:CID},o))}).then(r=>r.json());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const $=id=>document.getElementById(id);
@@ -285,8 +294,8 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 function setRoster(j){ROSTER=j.names.map((n,i)=>({n,code:j.codes[i],id:j.ids[i]}));NG=Math.ceil(ROSTER.length/PER)}
 async function login(key,silent){TKEY=key;const b=$('gf').querySelector('button');b.disabled=true;$('gerr').textContent=silent?'':'جاري الدخول…';let j;
   try{j=await post({a:'tget'})}catch(_){$('gate').classList.remove('wait');$('gerr').textContent='تعذّر الاتصال';b.disabled=false;return}
-  b.disabled=false;if(!j.ok){$('gate').classList.remove('wait');$('gerr').textContent=j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':(silent?'':'الرمز غير صحيح');try{localStorage.removeItem('tkey')}catch(_){}return}
-  try{localStorage.setItem('tkey',key)}catch(_){}
+  b.disabled=false;if(!j.ok){$('gate').classList.remove('wait');$('gerr').textContent=j.err==='noclass'?'الرابط غير صحيح أو الفصل موقوف':j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':(silent?'':'الرمز غير صحيح');try{localStorage.removeItem(TK)}catch(_){}return}
+  try{localStorage.setItem(TK,key)}catch(_){}
   CLS=j.pub;setRoster({names:CLS.names,ids:j.ids||CLS.ids,codes:j.codes});
   const wks=j.weeks||{};Object.keys(wks).forEach(k=>{const w=wks[k],o={};Object.keys(w).forEach(x=>{const r=/^\d+$/.test(x)&&ROSTER[+x];o[r?r.id:x]=w[x]});wks[k]=o});
   SUBJ=j.subjects||[];MAST=j.mastery||{};HIDE=!!j.hideBars;
@@ -294,7 +303,7 @@ async function login(key,silent){TKEY=key;const b=$('gf').querySelector('button'
   $('aLogo').textContent=CLS.cls||'';$('aT').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');$('aS').textContent=(CLS.teacher||'')+' · '+ar(ROSTER.length)+' طالبة';
   $('gate').remove();$('app').classList.add('on');renderAll()}
 $('gf').onsubmit=e=>{e.preventDefault();login(String($('tpin').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,''))};
-$('gate').classList.add('wait');try{const k=localStorage.getItem('tkey');login(k||'0',true)}catch(_){login('0',true)}
+{let k=null;try{k=localStorage.getItem(TK)}catch(_){}if(k)login(k,true);else $('gate').classList.remove('wait')}
 // ===== أعلى الصفحة =====
 function renderTop(){$('wLbl').textContent=WEEKS[st.week];const w=W();const vals=Object.values(w);
   const avg=Math.round(vals.reduce((a,d)=>a+avgOf(d),0)/vals.length);const att=Math.round(vals.reduce((a,d)=>a+attOf(d),0)/(vals.length*5)*100);
@@ -307,7 +316,7 @@ $('publish').onclick=async()=>{const w=W(),b=$('publish');b.disabled=true;toast(
   try{const j=await post({a:'tpublish',week:st.week,weekIdx:st.week,weekName:WEEKS[st.week],data:st.weeks[st.week],cards,theme:st.theme||'pink',board:st.board});
     if(!j.ok)throw 0;st.pub=j.at;renderTop();toast('تم النشر ✨ البطاقات وصلت للأمهات')}catch(_){toast('ما تم النشر، جربي مرة ثانية')}b.disabled=false};
 // ===== التبويبات =====
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.t));if(t.dataset.t==='qk')renderQuick();if(t.dataset.t==='cd')renderCodes();if(t.dataset.t==='bd')renderBoard();if(t.dataset.t==='sk')renderSkills();scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.t));if(t.dataset.t==='qk')renderQuick();if(t.dataset.t==='cd'){renderCodes();fillInfo()}if(t.dataset.t==='bd')renderBoard();if(t.dataset.t==='sk')renderSkills();scrollTo({top:0,behavior:'smooth'})});
 // ===== الطالبات =====
 let cur=0,gsel=-1,qv='';
 const norm=t=>String(t).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
@@ -317,7 +326,7 @@ function renderList(){const w=W();groupChips('gf2',g=>{gsel=g;renderList()},gsel
   $('list').innerHTML=ids.map(i=>{const d=w[i];return `<button class="row" data-i="${i}" aria-current="${i===cur}"><span class="hrt" style="--c:${PAL[i%PAL.length]}">${esc(ROSTER[i].n[0])}</span><span><div class="nm">${esc(ROSTER[i].n)} ${d.star?'<span class="star">★</span>':''}</div><div class="meta"><span class="dot" style="display:inline-block;background:${d.done?'var(--ok)':'#f0b9c8'}"></span> ${d.done?'مكتملة':'تحتاج تعبئة'} · مجموعة ${ar(Math.floor(i/PER)+1)}</div></span><span class="avg">${ar(avgOf(d))}%</span></button>`}).join('')||'<p class="qnote">ما فيه نتائج</p>'}
 $('list').onclick=e=>{const r=e.target.closest('.row');if(r){cur=+r.dataset.i;renderList();renderEd();if(innerWidth<860)$('ed').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('q').oninput=e=>{qv=e.target.value;renderList()};
-function renderEd(){const w=W(),d=w[cur],s=ROSTER[cur];
+function renderEd(){if(!ROSTER.length){$('ed').innerHTML='<div class="empty" style="padding:20px;text-align:center">ما فيه طالبات للحين 🌷<br>أضيفي الأسماء من تبويب «🔑 الأسماء والرموز».</div>';return}const w=W(),d=w[cur],s=ROSTER[cur];
   $('ed').innerHTML=`<div class="eh"><span class="hrt" style="--c:${PAL[cur%PAL.length]}">${esc(s.n[0])}</span><div><h2>${esc(s.n)}</h2><div class="sub">${esc(WEEKS[st.week])} · مجموعة ${ar(Math.floor(cur/PER)+1)}</div></div><div class="nav"><button class="ib" id="prv" aria-label="الطالبة السابقة">›</button><button class="ib" id="nxt" aria-label="الطالبة التالية">‹</button></div></div>
   <div class="prev"><span class="avg" id="eavg">${ar(avgOf(d))}%</span><span class="sub">المعدل يتحسب تلقائيًا من الدرجات</span></div>
   <div class="sec"><h3>الحضور · اضغطي على يوم الغياب</h3><div class="days">${DAYS.map((x,k)=>`<button class="day" data-k="${k}" aria-pressed="${d.att[k]}"><b>${d.att[k]?'✓':'✕'}</b>${x}</button>`).join('')}</div></div>
@@ -419,6 +428,15 @@ $('sjPreset').onclick=()=>{const have=new Set(DR.map(s=>s.n.trim()));['لغتي'
 $('sjSave').onclick=async()=>{const clean=DR.map(s=>({id:s.id,n:s.n.trim(),max:s.max||0,sk:s.sk.map(x=>({id:x.id,n:x.n.trim()})).filter(x=>x.n)})).filter(s=>s.n);
   const hb=$('hideBars').checked,b=$('sjSave');b.disabled=true;
   try{const j=await post({a:'tsubjects',subjects:clean,hideBars:hb});if(!j.ok)throw 0;SUBJ=clean;HIDE=hb;DR=null;if(sjSel>=SUBJ.length)sjSel=0;renderSkills();toast('انحفظت المواد ✓ تظهر للأمهات بعد النشر')}catch(_){toast('ما انحفظت، جربي مرة ثانية')}b.disabled=false};
+
+// ===== إعدادات الفصل + إضافة جماعية =====
+const parentLink=()=>location.origin+location.pathname.replace(/teacher\/?(index\.html)?$/,'')+'?c='+encodeURIComponent(CID);
+function fillInfo(){$('iCls').value=CLS.cls||'';$('iSub').value=CLS.subject||'';$('iTea').value=CLS.teacher||''}
+$('iSave').onclick=async()=>{const b=$('iSave');b.disabled=true;const o={a:'tinfo',cls:$('iCls').value,subject:$('iSub').value,teacher:$('iTea').value};
+  try{const j=await post(o);if(!j.ok)throw 0;CLS.cls=o.cls.trim();CLS.subject=o.subject.trim();CLS.teacher=o.teacher.trim();$('aLogo').textContent=CLS.cls;$('aT').textContent='فصل '+CLS.cls+(CLS.subject?' · '+CLS.subject:'');$('aS').textContent=CLS.teacher+' · '+ar(ROSTER.length)+' طالبة';toast('انحفظت الإعدادات ✓')}catch(_){toast('ما انحفظت، جربي مرة ثانية')}b.disabled=false};
+$('iLink').onclick=()=>copy(parentLink(),'نُسخ رابط الأمهات 📋');
+$('bulkAdd').onclick=async()=>{const names=$('bulkN').value.split(/\n+/).map(s=>s.trim()).filter(Boolean);if(!names.length){toast('الصقي الأسماء أول');return}
+  const b=$('bulkAdd');b.disabled=true;try{const j=await post({a:'tstudent',op:'addmany',names});if(!j.ok)throw 0;setRoster(j);$('bulkN').value='';renderCodes();renderAll();toast('انضافت '+ar(Math.min(names.length,80))+' طالبة ✨')}catch(_){toast('ما انضافت، جربي مرة ثانية')}b.disabled=false};
 function renderAll(){renderTop();renderList();renderEd()}
 }
 </script>
