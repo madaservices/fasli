@@ -31,7 +31,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .btn.w{width:100%;margin-top:14px}.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .err{color:#d2335d;min-height:22px;margin-top:8px;font-size:14px}.demo{font-size:13px;color:var(--soft);margin-top:14px}
 </style>
-<section class="gate" id="gate"><form class="gcard" id="gf">
+<section class="gate wait" id="gate"><form class="gcard" id="gf">
   <div class="ic">🌷</div><h1>لوحة المعلمة</h1><p id="gSub">ادخلي رمز المعلمة</p>
   <input class="pin" id="tpin" inputmode="numeric" maxlength="30" aria-label="رمز المعلمة" autocomplete="off">
   <div class="err" id="gerr" aria-live="polite"></div>
@@ -160,6 +160,7 @@ textarea.fld,input.fld{width:100%;padding:10px 14px;border-radius:16px;border:2p
 .wb hr{width:50%;border:0;border-top:3px solid rgba(178,58,138,.3);margin:10px 0}
 .wb p{margin:0;font-weight:700;color:#4a2a6e;font-size:clamp(15px,2.6vw,19px)}
 .cnt{font-size:12px;color:var(--soft);text-align:end}
+#gate.wait>*{visibility:hidden}#gate.wait::after{content:'جاري فتح اللوحة…';position:fixed;inset:0;display:grid;place-items:center;font:800 18px Tajawal,sans-serif;color:var(--soft)}
 .lnote{font-size:12.5px;color:var(--soft);margin-top:4px;line-height:1.6}.lnote.bad{color:#c2453a}.lnote.good{color:#1d8a52}
 .lb2{margin-top:10px;background:#b23a8a;color:#fff;border-radius:999px;padding:4px 12px;font:800 13px Tajawal}.lb2[hidden]{display:none}
 
@@ -283,8 +284,8 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 // ===== الدخول =====
 function setRoster(j){ROSTER=j.names.map((n,i)=>({n,code:j.codes[i],id:j.ids[i]}));NG=Math.ceil(ROSTER.length/PER)}
 async function login(key,silent){TKEY=key;const b=$('gf').querySelector('button');b.disabled=true;$('gerr').textContent=silent?'':'جاري الدخول…';let j;
-  try{j=await post({a:'tget'})}catch(_){$('gerr').textContent='تعذّر الاتصال';b.disabled=false;return}
-  b.disabled=false;if(!j.ok){$('gerr').textContent=j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':(silent?'':'الرمز غير صحيح');try{localStorage.removeItem('tkey')}catch(_){}return}
+  try{j=await post({a:'tget'})}catch(_){$('gate').classList.remove('wait');$('gerr').textContent='تعذّر الاتصال';b.disabled=false;return}
+  b.disabled=false;if(!j.ok){$('gate').classList.remove('wait');$('gerr').textContent=j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':(silent?'':'الرمز غير صحيح');try{localStorage.removeItem('tkey')}catch(_){}return}
   try{localStorage.setItem('tkey',key)}catch(_){}
   CLS=j.pub;setRoster({names:CLS.names,ids:j.ids||CLS.ids,codes:j.codes});
   const wks=j.weeks||{};Object.keys(wks).forEach(k=>{const w=wks[k],o={};Object.keys(w).forEach(x=>{const r=/^\d+$/.test(x)&&ROSTER[+x];o[r?r.id:x]=w[x]});wks[k]=o});
@@ -293,7 +294,7 @@ async function login(key,silent){TKEY=key;const b=$('gf').querySelector('button'
   $('aLogo').textContent=CLS.cls||'';$('aT').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');$('aS').textContent=(CLS.teacher||'')+' · '+ar(ROSTER.length)+' طالبة';
   $('gate').remove();$('app').classList.add('on');renderAll()}
 $('gf').onsubmit=e=>{e.preventDefault();login(String($('tpin').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,''))};
-try{const k=localStorage.getItem('tkey');login(k||'0',true)}catch(_){login('0',true)}
+$('gate').classList.add('wait');try{const k=localStorage.getItem('tkey');login(k||'0',true)}catch(_){login('0',true)}
 // ===== أعلى الصفحة =====
 function renderTop(){$('wLbl').textContent=WEEKS[st.week];const w=W();const vals=Object.values(w);
   const avg=Math.round(vals.reduce((a,d)=>a+avgOf(d),0)/vals.length);const att=Math.round(vals.reduce((a,d)=>a+attOf(d),0)/(vals.length*5)*100);
