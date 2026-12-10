@@ -417,7 +417,7 @@ function openStudent(i){
   document.getElementById('f').onsubmit=async e=>{e.preventDefault();const val=String(pin.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,''),err=document.getElementById('err');
     if(val.length!==6){err.textContent='الرمز ٦ أرقام';return}err.textContent='جاري الفتح…';
     let j;try{j=await fetch(API,{method:'POST',body:JSON.stringify({a:'card',c:CID,id:DATA[i].id,code:val})}).then(r=>r.json())}catch(_){err.textContent='تعذّر الاتصال، تأكدي من الإنترنت';return}
-    if(j.ok){show(i,j.card);return}
+    if(j.name)DATA[i].n=j.name;if(j.ok){show(i,j.card);return}
     err.textContent=j.err==='locked'?'محاولات كثيرة، جربي بعد ٥ دقائق':j.err==='empty'?'ما نُشرت بطاقة هالأسبوع بعد 🌷':'الرمز غير صحيح'+(j.left>0?'، باقي '+ar(j.left)+' محاولات':'');
     if(j.err==='wrong'){pin.classList.remove('shake');void pin.offsetWidth;pin.classList.add('shake');pin.select()}};
 }
