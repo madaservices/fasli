@@ -205,7 +205,8 @@ textarea.fld,input.fld{width:100%;padding:10px 14px;border-radius:16px;border:2p
 .cc button{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:transparent;cursor:pointer}
 </style>
 <section class="panel" id="p-cd">
-  <div class="ctop"><p class="qnote" style="margin:0">كل أم تاخذ رمز بنتها فقط. انسخي القائمة وأرسليها، أو انسخي رمز وحدة. 🔄 يعطي البنت رمز جديد ويوقف القديم.</p><button class="btn ghost" id="copyAll">📋 نسخ كل الرموز</button></div>
+  <div class="ctop"><p class="qnote" style="margin:0">كل أم تاخذ رمز بنتها فقط، لا ترسلين الرموز في القروب. اطبعي البطاقات وحطي كل وحدة في شنطة البنت، أو انسخي رمز بنت وحدة وأرسليه لأمها بالخاص. 🔄 يعطي البنت رمز جديد ويوقف القديم.</p><button class="btn ghost" id="printCodes" type="button">🖨️ طباعة بطاقات الرموز</button><button class="btn ghost" id="unlockAll" type="button">🔓 فك القفل</button></div>
+  <div class="box" id="secBox" style="display:none;margin-bottom:12px;border:2px solid #f3a4b8;background:#fff2f5"></div>
   <details class="box" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:800">⚙️ إعدادات الفصل والروابط</summary>
     <div style="display:grid;gap:8px;margin-top:10px"><label>اسم الفصل<input class="fld" id="iCls" maxlength="20"></label><label>المادة (أو «معلمة صف»)<input class="fld" id="iSub" maxlength="40"></label><label>اسم المعلمة<input class="fld" id="iTea" maxlength="40"></label>
     <button class="btn" id="iSave" type="button">حفظ الإعدادات</button>
@@ -298,10 +299,10 @@ async function login(key,silent){TKEY=key;const b=$('gf').querySelector('button'
   try{localStorage.setItem(TK,key)}catch(_){}
   CLS=j.pub;setRoster({names:CLS.names,ids:j.ids||CLS.ids,codes:j.codes});
   const wks=j.weeks||{};Object.keys(wks).forEach(k=>{const w=wks[k],o={};Object.keys(w).forEach(x=>{const r=/^\d+$/.test(x)&&ROSTER[+x];o[r?r.id:x]=w[x]});wks[k]=o});
-  SUBJ=j.subjects||[];MAST=j.mastery||{};HIDE=!!j.hideBars;
+  SUBJ=j.subjects||[];MAST=j.mastery||{};HIDE=!!j.hideBars;SEC={fails:j.fails||0,alertAt:j.alertAt||15,classLocked:!!j.classLocked,lockedIds:j.lockedIds||[]};
   st={week:j.weekIdx,weeks:wks,board:CLS.board||{t:'',m:''},theme:CLS.theme||'pink',pub:CLS.pub||null};
   $('aLogo').textContent=CLS.cls||'';$('aT').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');$('aS').textContent=(CLS.teacher||'')+' · '+ar(ROSTER.length)+' طالبة';
-  $('gate').remove();$('app').classList.add('on');renderAll()}
+  $('gate').remove();$('app').classList.add('on');renderAll();renderSec();if(SEC.classLocked||SEC.lockedIds.length||SEC.fails>=SEC.alertAt)toast('⚠️ فيه تنبيه حماية في تبويب الأسماء والرموز');setInterval(loadSec,120000)}
 $('gf').onsubmit=e=>{e.preventDefault();login(String($('tpin').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,''))};
 {let k=null;try{k=localStorage.getItem(TK)}catch(_){}if(k)login(k,true);else $('gate').classList.remove('wait')}
 // ===== أعلى الصفحة =====
@@ -392,7 +393,19 @@ $('cg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.d
   if(b.dataset.a==='nw'){if(sure!==i){sure=i;renderCodes();clearTimeout(newCode.t);newCode.t=setTimeout(()=>{sure=-1;renderCodes()},4000);return}
     clearTimeout(newCode.t);sure=-1;renderCodes();post({a:'tcode',id:s.id}).then(j=>{if(!j.ok)throw 0;s.code=j.code;fresh=i;renderCodes();toast('رمز جديد لـ'+s.n.split(' ')[0]+': '+s.code+' — الرمز القديم ما عاد يفتح')}).catch(()=>toast('ما تغيّر الرمز، جربي مرة ثانية'));return}
   sure=-1;sureDel=-1;copy(`رمز بطاقة ${s.n} في فصل ${CLS.cls}: ${s.code}`,'نُسخ رمز '+s.n.split(' ')[0])};
-$('copyAll').onclick=()=>copy('رموز بطاقات فصل '+CLS.cls+' (كل أم تاخذ رمز بنتها فقط):\n'+ROSTER.map(s=>s.n+': '+s.code).join('\n'),'نُسخت كل الرموز 📋');
+// ===== الحماية: تنبيه المحاولات الخاطئة وفك القفل =====
+let SEC={fails:0,alertAt:15,classLocked:false,lockedIds:[]};
+function renderSec(){const b=$('secBox');if(!b)return;const n=(SEC.lockedIds||[]).length,warn=SEC.classLocked||n>0||SEC.fails>=SEC.alertAt;
+  if(!warn){b.style.display='none';return}
+  const L=[];if(SEC.classLocked)L.push('الفصل مقفول مؤقتًا بسبب محاولات خاطئة كثيرة، والأمهات ما يقدرن يفتحن البطاقات الحين.');
+  if(n)L.push('بطاقات مقفولة: '+(SEC.lockedIds||[]).map(id=>{const r=ROSTER.find(x=>x.id===id);return r?esc(r.n.split(' ')[0]):''}).filter(Boolean).join('، ')+'.');
+  if(SEC.fails>=SEC.alertAt)L.push('صار فيه '+ar(SEC.fails)+' محاولة خاطئة خلال الساعة الأخيرة. إذا ما تعرفين السبب، غيّري رموز البنات المقفولة بزر 🔄.');
+  b.innerHTML='<b>⚠️ تنبيه حماية</b><p class="qnote" style="margin:6px 0 0">'+L.join('<br>')+'</p>';b.style.display=''}
+async function loadSec(){try{const j=await post({a:'tsecurity'});if(j.ok){SEC=j;renderSec()}}catch(_){}}
+$('unlockAll').onclick=async()=>{const b=$('unlockAll');b.disabled=true;try{const j=await post({a:'tunlock'});if(!j.ok)throw 0;SEC={fails:0,alertAt:SEC.alertAt,classLocked:false,lockedIds:[]};renderSec();toast('انفك القفل عن كل البطاقات 🔓')}catch(_){toast('ما انفك القفل، جربي مرة ثانية')}b.disabled=false};
+$('printCodes').onclick=()=>{const link=parentLink(),w=window.open('','_blank');if(!w){toast('اسمحي بفتح النوافذ عشان تطبعين');return}
+  const cards=ROSTER.map(s=>`<div class="c"><div class="n">${esc(s.n)}</div><div class="k">${esc(s.code)}</div><div class="t">افتحي الرابط واضغطي على اسم بنتك، واكتبي هذا الرمز.<br>الرمز خاص ببنتك، لا تشاركينه مع أحد.</div><div class="l">${esc(link)}</div></div>`).join('');
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بطاقات رموز فصل ${esc(CLS.cls||'')}</title><style>@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@500;800&display=swap');body{font-family:Tajawal,sans-serif;margin:10mm;color:#3d1a5c}h1{font-size:16px;margin:0 0 6mm}.g{display:grid;grid-template-columns:1fr 1fr;gap:5mm}.c{border:1.5px dashed #b48ad0;border-radius:4mm;padding:5mm;break-inside:avoid}.n{font-weight:800;font-size:17px}.k{direction:ltr;text-align:center;font-weight:800;font-size:28px;letter-spacing:4px;margin:3mm 0}.t{font-size:12px}.l{direction:ltr;text-align:left;font-size:11px;margin-top:2mm;word-break:break-all}@media print{h1{display:none}}</style></head><body><h1>بطاقات رموز فصل ${esc(CLS.cls||'')}: قصّي كل بطاقة وحطيها في شنطة البنت</h1><div class="g">${cards}</div><script>setTimeout(()=>print(),600)<\/script></body></html>`);w.document.close()};
 // ===== المواد والمهارات =====
 const rid=()=>Math.random().toString(36).slice(2,8);
 function subjCard(id){const m=MAST[id]||{};return SUBJ.map(sj=>({n:sj.n,max:sj.max||0,g:m['g:'+sj.id]??'',k:sj.sk.map(k=>[k.n,m[k.id]??''])}))}
