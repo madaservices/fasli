@@ -234,7 +234,7 @@ label.l{display:block;margin-top:12px;font-weight:700}
 <script src="api.js"></script>
 <script>
 const API=window.FASLI_API;
-(async()=>{try{window.CID=new URLSearchParams(location.search).get('c')||'demo';const r=await fetch(API+'?c='+encodeURIComponent(CID),{cache:'no-store'});window.CLS=await r.json();if(CLS.err==='noclass'){document.getElementById('bootMsg').textContent='الرابط غير صحيح أو الفصل موقوف، تواصلي مع المعلمة';return}if(!CLS.names)throw 0;
+(async()=>{try{window.CID=new URLSearchParams(location.search).get('c')||'demo';const r=await fetch(API+'?cls='+encodeURIComponent(CID),{cache:'no-store'});window.CLS=await r.json();if(CLS.err==='noclass'){document.getElementById('bootMsg').textContent='الرابط غير صحيح أو الفصل موقوف، تواصلي مع المعلمة';return}if(!CLS.names)throw 0;
   const m=document.getElementById('main'),sc=document.createElement('script');sc.textContent=m.textContent;document.body.appendChild(sc);
   document.getElementById('boot').remove()}catch(e){document.getElementById('bootMsg').textContent='ما قدرنا نفتح الفصل، تأكدي من الإنترنت وحدّثي الصفحة'}})();
 </script>
