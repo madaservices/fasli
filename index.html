@@ -77,6 +77,7 @@ button,input,textarea{font:inherit;color:inherit}
 #ldust i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,250,235,.9);box-shadow:0 0 6px rgba(255,240,200,.9);opacity:0;animation:dust var(--t) linear infinite;animation-delay:var(--dl)}
 @keyframes dust{0%{opacity:0;translate:0 0}15%{opacity:.8}85%{opacity:.6}100%{opacity:0;translate:var(--dx) -22vh}}
 @media (prefers-reduced-motion:reduce){.fx3d .girl img,#ldust i{animation:none}}
+html:not([data-th=pink]) .wl{display:none}
 .thm{margin-top:12px;text-align:center}.thm span{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}
 #thm{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .tb{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
@@ -286,9 +287,10 @@ const seatOf=i=>{const g=Math.floor(i/PER),k=i%PER,n=Math.min(PER,DATA.length-g*
   if(n===PER)return [g,k];const order=[5,6,4,7,1,2,0,3];return [g,order[k]]};
 const FX3D=(()=>{const f=new URLSearchParams(location.search).get('fx');if(f==='off')return false;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return false;return f==='3d'})();
 if(FX3D){const r=document.getElementById('room'),w=document.getElementById('world');r.classList.add('fx3d');
+  const lb=document.getElementById('lback');[['lfloor',['layer_floor.webp']],['lwalls',['layer_left.webp','layer_right.webp']]].forEach(([id,fs])=>{const L=document.createElement('div');L.className='layer wl';L.id=id;fs.forEach(f=>{const im=new Image();im.className='bgimg';im.alt='';im.src=f;im.onerror=()=>L.remove();L.appendChild(im)});w.insertBefore(L,lb)});
   const d=document.createElement('div');d.className='layer';d.id='ldust';d.innerHTML=[...Array(18)].map((_,k)=>`<i style="left:${(k*53)%100}%;top:${30+(k*37)%65}%;--s:${2+k%3}px;--t:${7+k%5}s;--dl:-${(k*.9).toFixed(1)}s;--dx:${(k%2?1:-1)*(10+k*3)}px"></i>`).join('');w.appendChild(d);
   ['light','shine3'].forEach(c=>{const e=document.createElement('div');e.className=c;r.insertBefore(e,r.querySelector('.vign'))})}
-const DEPTH={lbg:0,lback:.18,lfront:.42,ldust:.65};
+const DEPTH={lbg:0,lfloor:.05,lwalls:.11,lback:.18,lfront:.42,ldust:.65};
 const mk=(i)=>{const [g,si]=seatOf(i);const [x,b,h]=SEATS[si];const s=DATA[i],L=look(i);
   const sp=[...Array(8)].map((_,k)=>{const a=k/8*Math.PI*2;return `<i style="--c:${COLORS[(i+k)%8]};--x:${(Math.cos(a)*9).toFixed(1)}vh;--y:${(Math.sin(a)*9-4).toFixed(1)}vh"></i>`}).join('');
   return `<div class="girl" data-i="${i}" role="button" tabindex="0" aria-label="${esc(s.n)}" style="--bd:-${(i*.53%4.2).toFixed(2)}s;--c:${heartC(i)};left:${x*100}%;top:${b*100}%;height:${h*100}%"><img src="hg${L.img}.webp" alt="" style="${L.flip?'transform:scaleX(-1);':''}filter:hue-rotate(${L.hue}deg) drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*.9) rgba(70,20,60,.35))"><div class="spark">${sp}</div><span class="plq" data-acc="${L.acc||""}" style="--d:${(i%8*.41).toFixed(2)}s;font-size:max(${si<4?11:12}px,calc(var(--u)*${si<4?3.0:3.25}))"><span><b>${esc(s.n.split(" ")[0])}</b>${DUP.has(s.n.split(" ")[0])?`<small>${esc(s.n.split(" ").slice(1).join(" "))}</small>`:""}</span></span></div>`};
@@ -325,7 +327,7 @@ function paintBoard(){document.getElementById('bt').textContent=boardTxt.t;docum
 paintBoard();
 // ===== الحركة والعمق =====
 let camHold=0;let W=1,H=1,SW=1,pan=0,vel=0,maxPan=0,auto=true,t0=performance.now(),target=null;
-const layers=['lbg','lback','lfront','ldust'].map(id=>[document.getElementById(id),DEPTH[id]]).filter(([e])=>e);
+const layers=['lbg','lfloor','lwalls','lback','lfront','ldust'].map(id=>[document.getElementById(id),DEPTH[id]]).filter(([e])=>e);
 // ===== ثلاثي الأبعاد: ميلان الجوال/الماوس + كاميرا تقرّب على البنت =====
 let tx=0,ty=0,ttx=0,tty=0,gyro=false,g0=null,cam=0,camT=0,camX=.5,camY=.6;
 if(FX3D){
