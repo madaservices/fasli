@@ -27,6 +27,9 @@ html,body{margin:0;background:#fbeef4;color:#3d1a5c;font-family:Tajawal,system-u
 .card h2{margin:0 0 4px;font-size:22px}.card p{margin:0 0 12px;color:#8a5aa8;font-size:14px}
 .card button{border:0;border-radius:999px;padding:10px 22px;font:800 15px Tajawal;cursor:pointer}
 .card .go{background:linear-gradient(135deg,#e2679b,#9b6ee0);color:#fff}.card .x{background:#f6e6ef;color:#7a3d8f;margin-inline-start:8px}
+.fxb{position:absolute;top:10px;right:10px;z-index:4;height:40px;padding:4px;border:0;border-radius:999px;background:rgba(61,26,92,.78);display:flex;gap:2px;cursor:pointer;backdrop-filter:blur(4px);direction:ltr}
+.fxb span{display:flex;align-items:center;padding:0 12px;border-radius:999px;color:#fff;font:800 13px Tajawal,sans-serif;opacity:.75}
+.fxb span.on{background:#fff;color:#7a3d8f;opacity:1}
 .note{margin-top:14px;font-size:13px;color:#8a5aa8;text-align:center;line-height:1.7}
 </style>
 <script src="../api.js"></script>
@@ -37,6 +40,7 @@ html,body{margin:0;background:#fbeef4;color:#3d1a5c;font-family:Tajawal,system-u
   <div class="top"><div class="b" id="cb">…</div><div><h1 id="ttl">فصلي التفاعلي</h1><p id="sub">جاري التحميل…</p></div><span class="tag">نموذج 3D</span></div>
   <div id="stage" aria-label="الفصل ثلاثي الأبعاد">
     <div class="load" id="load">جاري بناء الفصل…</div>
+    <button class="fxb" id="fxb" type="button" aria-label="طريقة عرض الفصل"><span>2D</span><span class="on">3D</span></button>
     <div class="hint" id="hint">اسحبي لتلفّي داخل الفصل، والمسي بنتك 👆</div>
     <div class="card" id="card"><h2 id="cn"></h2><p>هنا تنفتح بطاقتها بالرمز السري في النسخة الكاملة</p><button class="go" id="cgo">افتحي البطاقة 🔓</button><button class="x" id="cx">رجوع</button></div>
   </div>
@@ -191,6 +195,7 @@ function openGirl(g){focus=g;const p=g.position;Object.assign(goal,{tx:p.x,ty:g.
   burst(g);setTimeout(()=>{if(focus===g){document.getElementById('cn').textContent=DATA[g.userData.i];card.classList.add('on')}},650)}
 function closeCard(){focus=null;card.classList.remove('on');Object.assign(goal,{tx:0,ty:1.15,tz:-1,r:8.2})}
 document.getElementById('cx').onclick=closeCard;
+const fxb=document.getElementById('fxb');fxb.addEventListener('pointerdown',e=>e.stopPropagation());fxb.addEventListener('pointerup',e=>e.stopPropagation());fxb.onclick=()=>{location.href='../'+(CID!=='demo'?'?c='+encodeURIComponent(CID):'')};
 document.getElementById('cgo').onclick=()=>{location.href='../'+(CID!=='demo'?'?c='+encodeURIComponent(CID):'')};
 // قلوب صغيرة تطير
 const fx=[];const miniTex=['#e8678f','#9b6ee0','#f0954a','#5b8def','#d65db1'].map(c=>cvs(64,64,(g)=>{g.translate(32,34);g.scale(.28,.28);g.beginPath();g.moveTo(0,90);g.bezierCurveTo(-120,10,-110,-80,-55,-90);g.bezierCurveTo(-25,-95,-5,-75,0,-55);g.bezierCurveTo(5,-75,25,-95,55,-90);g.bezierCurveTo(110,-80,120,10,0,90);g.fillStyle=c;g.fill()}));
