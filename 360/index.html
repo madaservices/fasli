@@ -79,7 +79,32 @@ function heartTex(name,col){const c=document.createElement('canvas');c.width=256
  x.shadowColor='rgba(60,10,60,.35)';x.shadowBlur=14;x.shadowOffsetY=6;x.fillStyle=col;x.beginPath();x.moveTo(128,226);x.bezierCurveTo(20,150,0,90,40,52);x.bezierCurveTo(78,16,118,34,128,72);x.bezierCurveTo(138,34,178,16,216,52);x.bezierCurveTo(256,90,236,150,128,226);x.fill();
  x.shadowColor='transparent';x.lineWidth=10;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';let fs=60;x.font=`800 ${fs}px Tajawal`;while(x.measureText(name).width>170&&fs>30){fs-=4;x.font=`800 ${fs}px Tajawal`}x.textAlign='center';x.textBaseline='middle';x.fillText(name,128,116);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
-try{await document.fonts.load('800 60px Tajawal')}catch(_){}
+try{await document.fonts.load('800 60px Tajawal');await document.fonts.load('700 60px Tajawal')}catch(_){}
+// السبورة ولوحة المعلمة: تنرسم فوق الصورة بنفس انحنائها
+const BRD=(CLS.board&&typeof CLS.board==='object')?CLS.board:{};
+function quad(x0,y0,x1,y1,cv){const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();
+ const NX=24,NY=12,pos=[],uv=[],idx=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX,v=j/NY,d=dir(x0+(x1-x0)*u,y0+(y1-y0)*v).multiplyScalar(60);pos.push(d.x,d.y,d.z);uv.push(u,1-v)}
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+1,c=a+NX+1,e=c+1;idx.push(a,c,b,b,c,e)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false,side:THREE.DoubleSide}));m.renderOrder=1;S.add(m);return m}
+function fit(x,txt,w,fs,min,wt){x.font=wt+' '+fs+'px Tajawal';while(x.measureText(txt).width>w&&fs>min){fs-=2;x.font=wt+' '+fs+'px Tajawal'}return fs}
+function lines(x,txt,w){const ws=String(txt).split(/\s+/).filter(Boolean),out=[];let cur='';ws.forEach(t=>{const n=cur?cur+' '+t:t;if(x.measureText(n).width>w&&cur){out.push(cur);cur=t}else cur=n});if(cur)out.push(cur);return out}
+const boardMesh=(()=>{const c=document.createElement('canvas');c.width=1076;c.height=490;const x=c.getContext('2d');x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+ const title=BRD.t||'درس اليوم'+(CLS.subject?' · '+CLS.subject:'');x.fillStyle='#b23a8a';fit(x,title,960,92,48,800);x.fillText(title,538,110);
+ x.strokeStyle='rgba(178,58,138,.35)';x.lineWidth=6;x.beginPath();x.moveTo(270,180);x.lineTo(806,180);x.stroke();
+ if(BRD.m){x.fillStyle='#4a2a6e';x.font='700 54px Tajawal';const L=lines(x,BRD.m,940).slice(0,3);L.forEach((t,i)=>x.fillText(t,538,245+i*66))}
+ if(BRD.l){x.fillStyle='#9b6ee0';x.beginPath();x.roundRect(318,390,440,82,41);x.fill();x.fillStyle='#fff';x.font='800 40px Tajawal';x.fillText('افتحي درس اليوم',538,432)}
+ return quad(1780,355,2318,600,c)})();
+(()=>{const c=document.createElement('canvas');c.width=336;c.height=558;const x=c.getContext('2d');x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+ x.strokeStyle='#8a6a4a';x.lineWidth=5;x.beginPath();x.moveTo(60,80);x.lineTo(168,8);x.lineTo(276,80);x.stroke();x.fillStyle='#8a6a4a';x.beginPath();x.arc(168,8,7,0,7);x.fill();
+ x.shadowColor='rgba(90,40,70,.3)';x.shadowBlur=12;x.shadowOffsetY=5;x.fillStyle='#fffaf6';x.beginPath();x.roundRect(12,66,312,476,26);x.fill();x.shadowColor='transparent';
+ x.strokeStyle='#e7b9d2';x.lineWidth=10;x.beginPath();x.roundRect(17,71,302,466,22);x.stroke();
+ x.fillStyle='#e0a3c4';x.font='800 64px Tajawal';x.fillText('♡',168,150);
+ x.fillStyle='#a07ab4';x.font='700 38px Tajawal';x.fillText('معلمة الفصل',168,232);
+ x.strokeStyle='rgba(160,122,180,.4)';x.lineWidth=4;x.beginPath();x.moveTo(90,272);x.lineTo(246,272);x.stroke();
+ const nm=String(CLS.teacher||'').trim();if(nm){x.fillStyle='#b23a8a';x.font='800 54px Tajawal';let L=lines(x,nm,270);if(L.length>3)L=[L.slice(0,2).join(' '),L.slice(2).join(' ')];
+  const fs=Math.min(...L.map(t=>fit(x,t,270,54,30,800)));x.font='800 '+fs+'px Tajawal';const h=fs*1.25,y0=390-(L.length-1)*h/2;L.forEach((t,i)=>x.fillText(t,168,y0+i*h))}
+ quad(2608,362,2720,548,c)})();
 let hits=[];
 function render(g){hits.forEach(h=>{S.remove(h);h.material.map.dispose();h.material.dispose()});hits=[];
  const ids=[];for(let i=g*PER;i<Math.min(N.length,(g+1)*PER);i++)ids.push(i);
@@ -100,7 +125,8 @@ box.addEventListener('wheel',e=>{fov=Math.max(40,Math.min(88,fov+e.deltaY*0.03))
 const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let focus=null;
 function tap(e){pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pt,cam);let best=null,bd=1e9;
  hits.forEach(h=>{const a=Math.min(ray.ray.direction.angleTo(h.position),ray.ray.direction.angleTo(h.userData.d));if(a<bd){bd=a;best=h}});
- if(best&&bd<0.12){focus=best.userData.i;document.getElementById('cn').textContent=N[focus];document.getElementById('card').hidden=false}}
+ if(best&&bd<0.12){focus=best.userData.i;document.getElementById('cn').textContent=N[focus];document.getElementById('card').hidden=false;return}
+ if(BRD.l&&ray.intersectObject(boardMesh).length)window.open(BRD.l,'_blank','noopener')}
 const closeCard=()=>{document.getElementById('card').hidden=true};
 document.getElementById('cx').onclick=closeCard;
 function openPin(i){closeCard();const id=(CLS.ids||[])[i];if(!id){location.href='../'+q;return}
