@@ -130,7 +130,7 @@ html:not([data-th=pink]) .wl{display:none}
   <div class="vign"></div>
   <div class="load" id="load">جاري تجهيز الفصل…</div>
   <button class="fsb" id="fsb" type="button" aria-pressed="false">⛶ تكبير</button>
-  <button class="fxb" id="fxb" type="button" aria-label="طريقة عرض الفصل"><span data-m="2">2D</span><span data-m="3">3D</span></button>
+  <button class="fxb" id="fxb" type="button" aria-label="طريقة عرض الفصل"><span data-m="2">2D</span><span data-m="3">3D</span><span data-m="360">360</span></button>
   <div class="hint" id="hint">المسي بنتك أو اسمها، أو اختاري المجموعة 👇</div>
 </section>
 <div class="groups" id="groups" role="tablist" aria-label="مجموعات الفصل"></div>
@@ -394,10 +394,10 @@ fsb.addEventListener('pointerdown',e=>e.stopPropagation());
 fsb.onclick=e=>{e.stopPropagation();setFull(!document.body.classList.contains('full'))};
 const fxb=document.getElementById('fxb');
 function setFx(on,save){FX3D=on;if(on)build3();room.classList.toggle('fx3d',on);cam=0;camT=0;tx=ty=0;
-  fxb.querySelectorAll('span').forEach(x=>x.classList.toggle('on',(x.dataset.m==='3')===on));fxb.setAttribute('aria-pressed',on);
+  fxb.querySelectorAll('span[data-m="2"],span[data-m="3"]').forEach(x=>x.classList.toggle('on',(x.dataset.m==='3')===on));fxb.setAttribute('aria-pressed',on);
   if(save){try{localStorage.setItem('fx3d_pref',on?'1':'0')}catch(_){}}}
 fxb.addEventListener('pointerdown',e=>e.stopPropagation());
-fxb.onclick=e=>{e.stopPropagation();if(FX3D){setFx(false,false);return}location.href='3d/'+(CID!=='demo'?'?c='+encodeURIComponent(CID):'')};
+fxb.onclick=e=>{e.stopPropagation();const sp=e.target.closest('span'),m=sp?sp.dataset.m:'',qq=CID!=='demo'?'?c='+encodeURIComponent(CID):'';if(m==='360'){location.href='360/'+qq;return}if(FX3D){setFx(false,false);return}if(m==='2')return;location.href='3d/'+qq};
 setFx(FX0,false);
 setTimeout(()=>{const oid=new URLSearchParams(location.search).get('open');if(oid){const i=DATA.findIndex(d=>d.id===oid);if(i>=0)openStudent(i);else if(document.documentElement.classList.contains('embed'))try{parent.postMessage({fasli:'close'},location.origin)}catch(_){}}},0);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('full'))setFull(false)});
