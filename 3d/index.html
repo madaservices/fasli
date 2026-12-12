@@ -42,7 +42,7 @@ html,body{margin:0;background:#fbeef4;color:#3d1a5c;font-family:Tajawal,system-u
   <div class="top"><div class="b" id="cb">…</div><div><h1 id="ttl">فصلي التفاعلي</h1><p id="sub">جاري التحميل…</p></div><span class="tag">نموذج 3D</span></div>
   <div id="stage" aria-label="الفصل ثلاثي الأبعاد">
     <div class="load" id="load">جاري بناء الفصل…</div>
-    <button class="fxb" id="fxb" type="button" aria-label="طريقة عرض الفصل"><span>2D</span><span class="on">3D</span></button>
+    <button class="fxb" id="fxb" type="button" aria-label="طريقة عرض الفصل"><span>2D</span><span class="on">3D</span><span>360</span></button>
     <div class="hint" id="hint">اسحبي لتلفّي داخل الفصل، والمسي بنتك 👆</div>
     <div class="card" id="card"><h2 id="cn"></h2><p>افتحي بطاقتها واكتبي رمزها السري</p><button class="go" id="cgo">افتحي البطاقة 🔓</button><button class="x" id="cx">رجوع</button></div>
   </div>
@@ -197,7 +197,7 @@ function openGirl(g){focus=g;const p=g.position;Object.assign(goal,{tx:p.x,ty:g.
   burst(g);setTimeout(()=>{if(focus===g){document.getElementById('cn').textContent=DATA[g.userData.i];card.classList.add('on')}},650)}
 function closeCard(){focus=null;card.classList.remove('on');Object.assign(goal,{tx:0,ty:1.15,tz:-1,r:8.2})}
 document.getElementById('cx').onclick=closeCard;
-const fxb=document.getElementById('fxb');fxb.addEventListener('pointerdown',e=>e.stopPropagation());fxb.addEventListener('pointerup',e=>e.stopPropagation());fxb.onclick=()=>{location.href='../'+(CID!=='demo'?'?c='+encodeURIComponent(CID):'')};
+const fxb=document.getElementById('fxb');fxb.addEventListener('pointerdown',e=>e.stopPropagation());fxb.addEventListener('pointerup',e=>e.stopPropagation());fxb.onclick=e=>{const sp=e.target.closest('span'),t=sp?sp.textContent:'',qq=CID!=='demo'?'?c='+encodeURIComponent(CID):'';if(t==='3D')return;location.href=(t==='360'?'../360/':'../')+qq};
 function openPin(i){const id=(CLS.ids||[])[i];if(!id){location.href='../'+(CID!=='demo'?'?c='+encodeURIComponent(CID):'');return}
   const L=document.createElement('div');L.className='pinload';L.textContent='جاري فتح البطاقة…';document.body.appendChild(L);
   const f=document.createElement('iframe');f.className='pin';f.style.colorScheme='light dark';f.title='بطاقة الطالبة';f.src='../?c='+encodeURIComponent(CID)+'&open='+encodeURIComponent(id)+'&embed=1';f.onload=()=>setTimeout(()=>L.remove(),400);document.body.appendChild(f);
