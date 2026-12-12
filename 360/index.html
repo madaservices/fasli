@@ -19,9 +19,9 @@ html,body{margin:0;height:100%;background:#2b1145;color:#fff;font:16px/1.5 Tajaw
 .bar>*{pointer-events:auto}
 .hint{padding:9px 16px;border-radius:999px;background:#fffffff0;color:#2b1145;font-weight:800;font-size:14px;box-shadow:0 8px 24px #0005;transition:opacity .5s;pointer-events:none!important;text-align:center}
 .nav{display:flex;align-items:center;gap:8px;background:rgba(61,26,92,.85);border-radius:999px;padding:4px;backdrop-filter:blur(4px)}
-.nav button{width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#7a3d8f;font:800 20px Tajawal;cursor:pointer}
-.nav button:disabled{opacity:.35}
-.nav span{font-weight:800;font-size:14px;padding:0 6px;white-space:nowrap}
+.nav button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;font:800 19px Tajawal;cursor:pointer;flex:none}.nav button.on{background:#fff;color:#7a3d8f}.nav{max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
+
+
 .gy{border:0;border-radius:999px;background:rgba(61,26,92,.85);color:#fff;font:800 13px Tajawal;padding:9px 14px;min-height:40px;cursor:pointer}
 .card{position:fixed;inset:0;display:grid;place-items:center;background:#2b114566;padding:20px;z-index:20}.card[hidden]{display:none}
 .card .in{background:#fff;color:#2b1145;border-radius:22px;padding:22px;width:min(340px,100%);text-align:center;box-shadow:0 20px 50px #0006}
@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:#2b1145;color:#fff;font:16px/1.5 Tajaw
 <nav class="fxb" aria-label="طريقة عرض الفصل"><a id="m2" href="../">2D</a><a id="m3" href="../3d/">3D</a><a class="on" aria-current="page">360</a></nav>
 <div class="bar">
   <div class="hint" id="hint">اسحبي يمين ويسار، والمسي بنتك</div>
-  <div class="nav" id="nav" hidden><button id="pv" aria-label="المجموعة السابقة">›</button><span id="gl"></span><button id="nx" aria-label="المجموعة التالية">‹</button></div>
+  <div class="nav" id="nav" hidden role="group" aria-label="المجموعات"></div>
   <button class="gy" id="gy" type="button" hidden>حرّكي جوالك عشان تلفين</button>
 </div>
 <div class="card" id="card" hidden><div class="in"><h2 id="cn"></h2><p>افتحي بطاقتها واكتبي رمزها السري</p><button class="go" id="cgo">افتحي البطاقة</button><button class="x" id="cx">رجوع</button></div></div>
@@ -87,13 +87,13 @@ function render(g){hits.forEach(h=>{S.remove(h);h.material.map.dispose();h.mater
  ids.forEach((i,k)=>{const [px,py]=SEATS[seats[k]];
   const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex(label(N[i]),HEARTS[i%HEARTS.length]),depthTest:false,transparent:true}));
   hs.position.copy(dir(px,py-70).multiplyScalar(10));hs.scale.set(1.45,1.45,1);hs.renderOrder=5;hs.userData={i,base:hs.position.y,k,d:dir(px,py+120)};S.add(hs);hits.push(hs)});
- const nav=document.getElementById('nav');nav.hidden=NG<2;document.getElementById('gl').textContent='المجموعة '+ar(g+1)+' من '+ar(NG);
- document.getElementById('pv').disabled=g===0;document.getElementById('nx').disabled=g===NG-1}
+ const nav=document.getElementById('nav');nav.hidden=NG<2;nav.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===g);b.setAttribute('aria-pressed',j===g)});
+}
 render(0);
-document.getElementById('pv').onclick=()=>{if(grp>0)render(--grp)};document.getElementById('nx').onclick=()=>{if(grp<NG-1)render(++grp)};
+{const nav=document.getElementById('nav');for(let j=0;j<NG;j++){const b=document.createElement('button');b.type='button';b.textContent=ar(j+1);b.setAttribute('aria-label','المجموعة '+ar(j+1));b.onclick=()=>{grp=j;render(j)};nav.appendChild(b)}nav.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===grp))}
 // look around
 box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};vy=0;hint.style.opacity=0;box.setPointerCapture(e.pointerId)});
-box.addEventListener('pointermove',e=>{if(!drag)return;const k=cam.fov/innerHeight*Math.PI/180,dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw+=dx*k;pitch+=dy*k;vy=dx*k;if(gyro)gOff+=dx*k;drag.x=e.clientX;drag.y=e.clientY;limit()});
+box.addEventListener('pointermove',e=>{if(!drag)return;const k=cam.fov/innerHeight*Math.PI/180,dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw-=dx*k;pitch+=dy*k;vy=-dx*k;if(gyro)gOff-=dx*k;drag.x=e.clientX;drag.y=e.clientY;limit()});
 box.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>8)return;tap(e)});
 box.addEventListener('pointercancel',()=>{drag=null});
 box.addEventListener('wheel',e=>{fov=Math.max(40,Math.min(88,fov+e.deltaY*0.03));size()},{passive:true});
