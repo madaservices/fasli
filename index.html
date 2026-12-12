@@ -331,7 +331,7 @@ const gEl=i=>document.querySelector(`.girl[data-i="${i}"]`);
 const BOARD=THEMES[THEME].board||{x0:.384,x1:.613,y0:.145,y1:.322};
 const board=document.getElementById('board');
 Object.assign(board.style,{left:BOARD.x0*100+'%',top:BOARD.y0*100+'%',width:(BOARD.x1-BOARD.x0)*100+'%',height:(BOARD.y1-BOARD.y0)*100+'%'});
-function paintBoard(){document.getElementById('bt').textContent=boardTxt.t;document.getElementById('bm').textContent=boardTxt.m;document.getElementById('lbadge').hidden=!lessonEmbed(boardTxt.l)}
+function paintBoard(){document.getElementById('bt').textContent=boardTxt.t;document.getElementById('bm').textContent=boardTxt.m;document.getElementById('lbadge').hidden=!(lessonEmbed(boardTxt.l)||/^https:\/\//.test(boardTxt.l))}
 paintBoard();
 // ===== الحركة والعمق =====
 let camHold=0;let W=1,H=1,SW=1,pan=0,vel=0,maxPan=0,auto=true,t0=performance.now(),target=null;
@@ -459,7 +459,7 @@ function openLesson(src){const d=document.createElement('div');d.className='less
   d.innerHTML=`<div class="lhead"><div><b>📖 ${esc(boardTxt.t||'درس اليوم')}</b>${boardTxt.m?`<small>${esc(boardTxt.m)}</small>`:''}</div><button class="x" aria-label="إغلاق">✕</button></div><div class="lbody"><iframe src="${src}" allowfullscreen allow="autoplay; fullscreen" title="الدرس"></iframe><p class="lload">جاري تحميل الدرس…</p></div>`;
   document.body.appendChild(d);document.body.style.overflow='hidden';const cl=()=>{d.remove();document.body.style.overflow='';document.removeEventListener('keydown',kd)};const kd=e=>{if(e.key==='Escape')cl()};
   d.querySelector('.x').onclick=cl;document.addEventListener('keydown',kd);d.querySelector('iframe').onload=()=>{const l=d.querySelector('.lload');l&&l.remove()}}
-function openBoard(){const src=lessonEmbed(boardTxt.l);if(src){openLesson(src);return}openSheet(`<div class="head"><div class="nm" id="sname">📋 سبورة الفصل</div><button class="x" id="x" aria-label="إغلاق">✕</button></div><div class="bd"><h3>${esc(boardTxt.t)}</h3><p>${esc(boardTxt.m)}</p></div>`)}
+function openBoard(){const src=lessonEmbed(boardTxt.l);if(src){openLesson(src);return}if(/^https:\/\//.test(boardTxt.l)){window.open(boardTxt.l,'_blank','noopener');return}openSheet(`<div class="head"><div class="nm" id="sname">📋 سبورة الفصل</div><button class="x" id="x" aria-label="إغلاق">✕</button></div><div class="bd"><h3>${esc(boardTxt.t)}</h3><p>${esc(boardTxt.m)}</p></div>`)}
 function openEdit(){
   openSheet(`<div class="head"><div class="nm" id="sname">✏️ سبورة المعلمة</div><button class="x" id="x" aria-label="إغلاق">✕</button></div><form id="ef"><label class="l" for="et">عنوان الدرس</label><input class="fld" id="et" maxlength="40"><label class="l" for="em">رسالة عامة للبنات</label><textarea class="fld" id="em" rows="3" maxlength="120"></textarea><button class="go">اكتبي على السبورة</button><p class="sub" style="text-align:center;margin-top:10px">في النسخة الفعلية تتعدل من جدول المعلمة وتوصل لكل الأمهات</p></form>`);
   const et=document.getElementById('et'),em=document.getElementById('em');et.value=boardTxt.t;em.value=boardTxt.m;
