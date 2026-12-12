@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>فصلي التفاعلي · جولة ٣٦٠</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#2b1145;color:#fff;font:16px/1.5 Tajawal,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
+#v{position:fixed;inset:0;cursor:grab}#v:active{cursor:grabbing}
+.top{position:fixed;top:0;inset-inline:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 30px;background:linear-gradient(#2b1145e6,#2b114500);text-align:center;pointer-events:none;z-index:3}
+.top h1{margin:0;font-size:21px;font-weight:800;line-height:1.15}.top p{margin:3px 0 0;font-size:13px;opacity:.85}
+.fxb{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);z-index:4;height:40px;padding:4px;border:0;border-radius:999px;background:rgba(61,26,92,.78);display:flex;gap:2px;backdrop-filter:blur(4px);direction:ltr}
+.fxb a{display:flex;align-items:center;padding:0 12px;border-radius:999px;color:#fff;font:800 13px Tajawal,sans-serif;opacity:.75;text-decoration:none}
+.fxb a.on{background:#fff;color:#7a3d8f;opacity:1}
+.bar{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);inset-inline:0;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:3;pointer-events:none}
+.bar>*{pointer-events:auto}
+.hint{padding:9px 16px;border-radius:999px;background:#fffffff0;color:#2b1145;font-weight:800;font-size:14px;box-shadow:0 8px 24px #0005;transition:opacity .5s;pointer-events:none!important;text-align:center}
+.nav{display:flex;align-items:center;gap:8px;background:rgba(61,26,92,.85);border-radius:999px;padding:4px;backdrop-filter:blur(4px)}
+.nav button{width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#7a3d8f;font:800 20px Tajawal;cursor:pointer}
+.nav button:disabled{opacity:.35}
+.nav span{font-weight:800;font-size:14px;padding:0 6px;white-space:nowrap}
+.gy{border:0;border-radius:999px;background:rgba(61,26,92,.85);color:#fff;font:800 13px Tajawal;padding:9px 14px;min-height:40px;cursor:pointer}
+.card{position:fixed;inset:0;display:grid;place-items:center;background:#2b114566;padding:20px;z-index:20}.card[hidden]{display:none}
+.card .in{background:#fff;color:#2b1145;border-radius:22px;padding:22px;width:min(340px,100%);text-align:center;box-shadow:0 20px 50px #0006}
+.card h2{margin:0;font-size:26px;font-weight:800}.card p{margin:6px 0 16px;font-size:15px;color:#6b4f80}
+.card button{font:800 16px Tajawal,sans-serif;border:0;border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer}
+.card .go{background:linear-gradient(135deg,#e2679b,#9b6ee0);color:#fff}.card .x{background:#f6e6ef;color:#7a3d8f;margin-inline-start:8px}
+.pin{position:fixed;inset:0;z-index:50;border:0;width:100%;height:100%;background:transparent}
+.pinload{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:49;background:#3d1a5c;color:#fff;font:800 14px Tajawal;padding:8px 16px;border-radius:999px}
+#ld{position:fixed;inset:0;display:grid;place-items:center;font-weight:800;font-size:18px;z-index:2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="../api.js"></script>
+</head>
+<body>
+<div id="ld">جاري تجهيز الفصل…</div>
+<div id="v"></div>
+<div class="top"><h1 id="ttl">فصلي التفاعلي</h1><p id="sub">جولة ٣٦٠ في الفصل</p></div>
+<nav class="fxb" aria-label="طريقة عرض الفصل"><a id="m2" href="../">2D</a><a id="m3" href="../3d/">3D</a><a class="on" aria-current="page">360</a></nav>
+<div class="bar">
+  <div class="hint" id="hint">اسحبي يمين ويسار، والمسي بنتك</div>
+  <div class="nav" id="nav" hidden><button id="pv" aria-label="المجموعة السابقة">›</button><span id="gl"></span><button id="nx" aria-label="المجموعة التالية">‹</button></div>
+  <button class="gy" id="gy" type="button" hidden>حرّكي جوالك عشان تلفين</button>
+</div>
+<div class="card" id="card" hidden><div class="in"><h2 id="cn"></h2><p>افتحي بطاقتها واكتبي رمزها السري</p><button class="go" id="cgo">افتحي البطاقة</button><button class="x" id="cx">رجوع</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(async()=>{
+const CID=new URLSearchParams(location.search).get('c')||'demo';
+const q=CID!=='demo'?'?c='+encodeURIComponent(CID):'';
+document.getElementById('m2').href='../'+q;document.getElementById('m3').href='../3d/'+q;
+const HEARTS=['#e8678f','#9b6ee0','#f0954a','#3fae9d','#5b8def','#d65db1','#e0a32e','#e2725b','#7c6cf0','#4fb3a5'];
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let CLS={names:['ريم محمد','جود','لمى','ملاذ خالد','نوف سعد','دانة','غلا','رهف'],cls:''};
+try{const r=await fetch(window.FASLI_API+'?cls='+encodeURIComponent(CID),{cache:'no-store'});const j=await r.json();if(j&&j.names)CLS=j}catch(_){}
+document.getElementById('ttl').textContent='فصل '+(CLS.cls||'')+(CLS.subject?' · '+CLS.subject:'');
+const N=CLS.names||[];const first=n=>String(n).split(' ')[0];
+const cnt={};N.forEach(n=>{cnt[first(n)]=(cnt[first(n)]||0)+1});
+const label=n=>cnt[first(n)]>1?String(n).split(' ').slice(0,2).join(' '):first(n);
+// seats painted in the panorama: [x,y] of each girl's head top (4096x1024 image)
+const SEATS=[[1480,620],[1655,585],[1825,655],[1915,600],[2180,600],[2265,655],[2425,595],[2600,625]];
+const FILL=[2,5,1,4,0,7,3,6]; // which painted seats to use first when a group is smaller than 8
+const PER=8,NG=Math.max(1,Math.ceil(N.length/PER));let grp=0;
+// three.js
+const box=document.getElementById('v'),hint=document.getElementById('hint');
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;box.appendChild(R.domElement);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(88,1,0.05,1000);const BAND=Math.PI/2;
+const geo=new THREE.SphereGeometry(500,96,48,0,Math.PI*2,Math.PI/2-BAND/2,BAND);geo.scale(-1,1,1);
+new THREE.TextureLoader().load('pano.jpg',t=>{t.anisotropy=R.capabilities.getMaxAnisotropy();t.encoding=THREE.sRGBEncoding;S.add(new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t})));document.getElementById('ld').remove()});
+let yaw=Math.PI,pitch=0,vy=0,drag=null,fov=88,gyro=null,gOff=0;
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=Math.min(fov,88);cam.updateProjectionMatrix();limit()}
+function limit(){const m=Math.max(0,BAND/2-cam.fov/2*Math.PI/180-0.01);pitch=Math.max(-m,Math.min(m,pitch))}
+addEventListener('resize',size);size();
+function dir(x,y){const ph=x/4096*Math.PI*2,th=Math.PI/2-BAND/2+y/1024*BAND;return new THREE.Vector3(Math.cos(ph)*Math.sin(th),Math.cos(th),Math.sin(ph)*Math.sin(th))}
+function heartTex(name,col){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
+ x.shadowColor='rgba(60,10,60,.35)';x.shadowBlur=14;x.shadowOffsetY=6;x.fillStyle=col;x.beginPath();x.moveTo(128,226);x.bezierCurveTo(20,150,0,90,40,52);x.bezierCurveTo(78,16,118,34,128,72);x.bezierCurveTo(138,34,178,16,216,52);x.bezierCurveTo(256,90,236,150,128,226);x.fill();
+ x.shadowColor='transparent';x.lineWidth=10;x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';let fs=60;x.font=`800 ${fs}px Tajawal`;while(x.measureText(name).width>170&&fs>30){fs-=4;x.font=`800 ${fs}px Tajawal`}x.textAlign='center';x.textBaseline='middle';x.fillText(name,128,116);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+try{await document.fonts.load('800 60px Tajawal')}catch(_){}
+let hits=[];
+function render(g){hits.forEach(h=>{S.remove(h);h.material.map.dispose();h.material.dispose()});hits=[];
+ const ids=[];for(let i=g*PER;i<Math.min(N.length,(g+1)*PER);i++)ids.push(i);
+ const seats=ids.length===PER?SEATS.map((_,k)=>k):FILL.slice(0,ids.length).sort((a,b)=>a-b);
+ ids.forEach((i,k)=>{const [px,py]=SEATS[seats[k]];
+  const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex(label(N[i]),HEARTS[i%HEARTS.length]),depthTest:false,transparent:true}));
+  hs.position.copy(dir(px,py-70).multiplyScalar(10));hs.scale.set(1.45,1.45,1);hs.renderOrder=5;hs.userData={i,base:hs.position.y,k,d:dir(px,py+120)};S.add(hs);hits.push(hs)});
+ const nav=document.getElementById('nav');nav.hidden=NG<2;document.getElementById('gl').textContent='المجموعة '+ar(g+1)+' من '+ar(NG);
+ document.getElementById('pv').disabled=g===0;document.getElementById('nx').disabled=g===NG-1}
+render(0);
+document.getElementById('pv').onclick=()=>{if(grp>0)render(--grp)};document.getElementById('nx').onclick=()=>{if(grp<NG-1)render(++grp)};
+// look around
+box.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};vy=0;hint.style.opacity=0;box.setPointerCapture(e.pointerId)});
+box.addEventListener('pointermove',e=>{if(!drag)return;const k=cam.fov/innerHeight*Math.PI/180,dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw+=dx*k;pitch+=dy*k;vy=dx*k;if(gyro)gOff+=dx*k;drag.x=e.clientX;drag.y=e.clientY;limit()});
+box.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>8)return;tap(e)});
+box.addEventListener('pointercancel',()=>{drag=null});
+box.addEventListener('wheel',e=>{fov=Math.max(40,Math.min(88,fov+e.deltaY*0.03));size()},{passive:true});
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let focus=null;
+function tap(e){pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pt,cam);let best=null,bd=1e9;
+ hits.forEach(h=>{const a=Math.min(ray.ray.direction.angleTo(h.position),ray.ray.direction.angleTo(h.userData.d));if(a<bd){bd=a;best=h}});
+ if(best&&bd<0.12){focus=best.userData.i;document.getElementById('cn').textContent=N[focus];document.getElementById('card').hidden=false}}
+const closeCard=()=>{document.getElementById('card').hidden=true};
+document.getElementById('cx').onclick=closeCard;
+function openPin(i){closeCard();const id=(CLS.ids||[])[i];if(!id){location.href='../'+q;return}
+ const L=document.createElement('div');L.className='pinload';L.textContent='جاري فتح البطاقة…';document.body.appendChild(L);
+ const f=document.createElement('iframe');f.className='pin';f.style.colorScheme='light dark';f.title='بطاقة الطالبة';f.src='../?c='+encodeURIComponent(CID)+'&open='+encodeURIComponent(id)+'&embed=1';f.onload=()=>setTimeout(()=>L.remove(),400);document.body.appendChild(f);
+ const onMsg=ev=>{if(ev.origin!==location.origin||!ev.data||ev.data.fasli!=='close')return;removeEventListener('message',onMsg);f.remove();L.remove();closeCard()};addEventListener('message',onMsg)}
+document.getElementById('cgo').onclick=()=>{if(focus!=null)openPin(focus)};
+// gyro (phones)
+const gy=document.getElementById('gy');
+if('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches){gy.hidden=false;
+ gy.onclick=async()=>{try{if(typeof DeviceOrientationEvent.requestPermission==='function'){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')return}}catch(_){return}
+  gy.hidden=true;let base=null;addEventListener('deviceorientation',ev=>{if(ev.alpha==null)return;const a=ev.alpha*Math.PI/180,b=(ev.beta||90)*Math.PI/180;if(base===null)base={a,y:yaw};gyro={yaw:base.y-(a-base.a),pitch:b-Math.PI/2}})}}
+function loop(){requestAnimationFrame(loop);const t=performance.now()/1000;
+ if(gyro&&!drag){yaw+=(gyro.yaw+gOff-yaw)*0.2;pitch+=(gyro.pitch-pitch)*0.2;limit()}else if(!drag){yaw+=vy;vy*=0.92}
+ hits.forEach(h=>{h.position.y=h.userData.base+Math.sin(t*2+h.userData.k*.7)*.06});
+ cam.lookAt(Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch),Math.cos(pitch)*Math.sin(yaw));R.render(S,cam)}
+loop();
+})();
+</script>
+</body>
+</html>
