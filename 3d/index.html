@@ -191,7 +191,7 @@ stage.addEventListener('pointerup',e=>{const was=down;down=null;if(!was||moved)r
 addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gyroYaw=Math.max(-.25,Math.min(.25,-e.gamma/60))});
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 function pickAt(e){const r=stage.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,camera);
-  const objs=girls.flatMap(g=>[g.userData.sp,g.userData.pl]);const hit=ray.intersectObjects(objs,false)[0];if(hit)openGirl(girls.find(g=>g.userData.i===hit.object.userData.i));else if(focus)closeCard()}
+  const objs=girls.flatMap(g=>[g.userData.sp,g.userData.pl]);const hit=ray.intersectObjects(objs,false)[0];if(hit)openGirl(girls.find(g=>g.userData.i===hit.object.userData.i));else if(CLS.board&&CLS.board.l&&ray.intersectObject(board,false).length)window.open(CLS.board.l,'_blank','noopener');else if(focus)closeCard()}
 const card=document.getElementById('card');['pointerdown','pointerup'].forEach(t=>card.addEventListener(t,e=>e.stopPropagation()));
 function openGirl(g){focus=g;const p=g.position;Object.assign(goal,{tx:p.x,ty:g.userData.h*.75,tz:p.z,r:3.1,pitch:.38});yawUser=Math.max(-.35,Math.min(.35,p.x*.06));g.userData.pop=performance.now();
   burst(g);setTimeout(()=>{if(focus===g){document.getElementById('cn').textContent=DATA[g.userData.i];card.classList.add('on')}},650)}
