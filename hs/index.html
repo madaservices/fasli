@@ -17,7 +17,10 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100%}
 .glass{background:rgba(22,36,60,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);border-radius:18px}
 .ttl{padding:10px 18px}.ttl b{font-size:clamp(18px,2.4vw,28px);font-weight:800}.ttl div{font-size:clamp(13px,1.4vw,17px);opacity:.85;margin-top:2px}
 .cd[hidden]{display:none}.cd{padding:10px 16px;display:flex;gap:10px;align-items:center;font-size:14px}.cd b{font-size:26px;color:#e9c46a}
-.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.scroller{width:100%;direction:ltr;border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;container-type:inline-size;direction:rtl}
+.pan{display:none}
+@media (max-width:760px) and (orientation:portrait){.wrap{width:100vw;padding:8px 0 0}.top{padding:0 10px}.scroller{overflow-x:auto;border-radius:0;scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}.stage{width:230vw}.pan{display:block;text-align:center;font-size:14px;opacity:.75;margin-top:8px}}
 .stage img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .nm{position:absolute;transform:translate(-50%,-100%);cursor:pointer;border:0;font-family:inherit;font-weight:800;color:#1f3150;white-space:nowrap;line-height:1;transition:transform .2s,box-shadow .2s}
 .nm.card{background:#fbfaf6;border-radius:3px;padding:.28em .5em;box-shadow:0 2px 6px rgba(0,0,0,.25)}
@@ -27,10 +30,10 @@ body{display:flex;flex-direction:column;align-items:center;min-height:100%}
 .nm:hover,.nm:focus-visible{transform:translate(-50%,-100%) scale(1.12);outline:none}
 .nm.on{background:linear-gradient(135deg,#2f6f62,#1f3150);color:#fff;box-shadow:0 0 0 3px #e9c46a,0 0 26px 6px rgba(233,196,106,.65)}
 .board{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2%;cursor:pointer;border:0;background:radial-gradient(circle at 50% 40%,rgba(90,140,200,.28),transparent 70%);color:#fff;font-family:inherit}
-.board .t1{font-size:clamp(9px,1.1vw,18px);color:#9fd3c7;font-weight:700}
-.board .t2{font-size:clamp(13px,2.3vw,40px);font-weight:800;line-height:1.2;margin:.25em 0}
-.board .t3{font-size:clamp(9px,1vw,16px);opacity:.85}
-.board .go{margin-top:.6em;font-size:clamp(9px,1.05vw,18px);font-weight:800;padding:.45em 1.2em;border-radius:30px;background:#e9c46a;color:#1f3150}
+.board .t1{font-size:1.1cqw;color:#9fd3c7;font-weight:700}
+.board .t2{font-size:2.1cqw;font-weight:800;line-height:1.2;margin:.25em 0}
+.board .t3{font-size:1cqw;opacity:.85}
+.board .go{margin-top:.6em;font-size:1.05cqw;white-space:nowrap;font-weight:800;padding:.45em 1.2em;border-radius:30px;background:#e9c46a;color:#1f3150}
 .bar{display:flex;justify-content:center;gap:8px;margin:12px 0 6px;flex-wrap:wrap}
 .bar button{font-family:inherit;font-weight:700;font-size:15px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:8px 16px;border-radius:12px;cursor:pointer}
 .bar button[aria-pressed=true]{background:#e9c46a;color:#1f3150;border-color:#e9c46a}
@@ -64,11 +67,12 @@ ul.sk{list-style:none;margin:0;padding:0}ul.sk li{display:flex;justify-content:s
     <div class="glass ttl"><b id="hT"></b><div id="hS"></div></div>
     <div class="glass cd" id="cd" hidden></div>
   </div>
-  <div class="stage" id="stage">
+  <div class="scroller" id="scroller"><div class="stage" id="stage">
     <img class="bg" id="bg" alt="">
     <button class="board" id="board" aria-label="السبورة"><div class="t1" id="b1">درس اليوم</div><div class="t2" id="b2"></div><div class="t3" id="b3"></div><div class="go" id="bgo" hidden>اضغطي لبدء الدرس ▶</div></button>
     <div id="names"></div>
-  </div>
+  </div></div>
+  <div class="pan">↔ اسحبي يمين ويسار عشان تشوفين كل الفصل</div>
   <div class="bar" id="groups"></div>
   <div class="hint">اضغطي على اسمك عشان تفتحين بطاقتك</div>
 </div>
@@ -113,11 +117,11 @@ const lessonEmbed=u=>{if(!u)return null;let m;
  const stage=$('stage');
  function render(){const W=stage.clientWidth;const ids=DATA.map((_,i)=>i).filter(i=>Math.floor(i/PER)===grp);
   $('names').innerHTML=ids.map((i,k)=>{const [x,y,s]=L.seats[k];const p=DATA[i].n.split(' ');
-   return `<button class="nm ${L.kind}" data-i="${i}" style="left:${x*100}%;top:${y*100}%;font-size:${Math.max(9,s*W)}px"><b>${esc(p[0])}</b>${p.length>1?`<small>${esc(p.slice(1).join(' '))}</small>`:''}</button>`}).join('')}
+   return `<button class="nm ${L.kind}" data-i="${i}" style="left:${x*100}%;top:${y*100}%;font-size:${Math.max(8,s*W)}px"><b>${esc(p[0])}</b>${p.length>1?`<small>${esc(p.slice(1).join(' '))}</small>`:''}</button>`}).join('')}
  function groups(){if(NG<2){$('groups').innerHTML='';return}
   $('groups').innerHTML=[...Array(NG)].map((_,g)=>`<button data-g="${g}" aria-pressed="${g===grp}">مجموعة ${ar(g+1)}</button>`).join('')}
  $('groups').onclick=e=>{const b=e.target.closest('button');if(!b)return;grp=+b.dataset.g;groups();render()};
- addEventListener('resize',render);groups();render();
+ addEventListener('resize',render);groups();render();{const sc=$('scroller');sc.scrollLeft=(B.x0+B.x1)/2*sc.scrollWidth-sc.clientWidth/2}
  $('names').onclick=e=>{const b=e.target.closest('.nm');if(b)openPin(+b.dataset.i,b)};
  const ov=$('ov'),pn=$('panel');
  const close=()=>{ov.classList.remove('on');document.querySelectorAll('.nm.on').forEach(x=>x.classList.remove('on'))};
